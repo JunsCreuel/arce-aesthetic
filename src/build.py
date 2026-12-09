@@ -137,6 +137,32 @@ FOOTER = f'''<footer class="bg-paper text-ink pt-[72px] pb-[calc(104px+env(safe-
 </nav>'''
 
 
+LD_BIZ = json.dumps({
+    '@context': 'https://schema.org',
+    '@type': 'BeautySalon',
+    'name': '아르쎄에스테틱',
+    'alternateName': 'ARCÉ AESTHETIC',
+    'url': SITE + '/',
+    'image': SITE + '/assets/og.jpg',
+    'logo': SITE + '/assets/logo.webp',
+    'telephone': '+82-55-903-3002',
+    'address': {
+        '@type': 'PostalAddress',
+        'streetAddress': '율하숲길 21 303호',
+        'addressLocality': '김해시',
+        'addressRegion': '경상남도',
+        'addressCountry': 'KR',
+    },
+    'openingHoursSpecification': [{
+        '@type': 'OpeningHoursSpecification',
+        'dayOfWeek': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+        'opens': '10:00',
+        'closes': '21:00',
+    }],
+    'hasMap': 'https://map.naver.com/p/entry/place/2088530746',
+    'sameAs': ['https://map.naver.com/p/entry/place/2088530746'],
+}, ensure_ascii=False)
+
 def page(fn, title, desc, cur, body, og='assets/corridor.webp'):
     html = f'''<!doctype html>
 <html lang="ko">
@@ -152,6 +178,7 @@ def page(fn, title, desc, cur, body, og='assets/corridor.webp'):
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="{SITE}/{"" if fn == "index.html" else fn}">
+<link rel="canonical" href="{SITE}/{"" if fn == "index.html" else fn}">{'<script type="application/ld+json">' + LD_BIZ + '</script>' if fn in ('index.html', 'contact.html') else ''}
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#1E3A4C">
 <link rel="preconnect" href="https://fonts.googleapis.com">
