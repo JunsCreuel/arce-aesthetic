@@ -7,7 +7,7 @@
     { "pattern": "arceaesthetic.com/admin/api/*", "zone_name": "arceaesthetic.com" }
   ],
   "d1_databases": [
-    { "binding": "DB", "database_name": "arce-site", "database_id": "00000000-0000-0000-0000-000000000000" }
+    { "binding": "DB", "database_name": "arce-site", "database_id": "dd6e8afc-a5ee-4ef8-b1b9-8b43b04e5c2b" }
   ],
   "triggers": { "crons": ["17 18 * * *"] },
   "vars": {
