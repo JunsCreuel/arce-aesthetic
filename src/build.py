@@ -360,14 +360,20 @@ def location_sec(sid='clinic', title_tag='h2'):
     </div>
     <div class="grid gap-8 lg:grid-cols-[7fr_5fr] lg:gap-14 items-stretch">
       <div class="relative min-h-[320px] lg:min-h-[480px] overflow-hidden rounded-2xl bg-beige border border-line" data-reveal>
-        <iframe class="absolute inset-0 w-full h-full border-0" src="https://maps.google.com/maps?q={MAP_Q}&z=17&output=embed" title="아르쎄에스테틱 위치 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <div class="absolute inset-0 grid place-content-center justify-items-center gap-4 p-8 text-center">
+          <svg class="w-11 h-11 text-bronze" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+          <p class="text-[clamp(18px,1.4vw,22px)] font-semibold tracking-[-.02em] text-ink"><span class="js-addr"></span></p>
+          <p class="text-[14px] text-sub">건물 지하주차장 이용 가능</p>
+          <a class="{btn_cls('ink', 'sm', 'mt-2 !text-ivory')} js-map" href="#" target="_blank" rel="noopener">네이버 지도에서 위치 보기 {ARROW}</a>
+        </div>
+        <div class="js-nmap absolute inset-0 opacity-0 pointer-events-none transition-opacity duration-500 [&.on]:opacity-100 [&.on]:pointer-events-auto" role="region" aria-label="아르쎄에스테틱 위치 네이버 지도"></div>
       </div>
       <div class="flex flex-col" data-reveal>
         <img class="w-auto h-[64px] self-start" src="assets/logo.webp" width="260" height="267" alt="{ALT["logo.webp"]}" loading="lazy">
         <p class="mt-4 text-[clamp(22px,2vw,28px)] font-semibold tracking-[-.02em]">아르쎄에스테틱</p>
         <dl class="mt-5 border-t border-text">{dl}</dl>
         <div class="mt-6 flex flex-wrap gap-2">
-          <a class="{LOC_BTN} js-map" href="#" target="_blank" rel="noopener">네이버 지도 {ARROW}</a>
+          <a class="{LOC_BTN} js-map" href="#" target="_blank" rel="noopener">네이버 지도 길찾기 {ARROW}</a>
           <a class="{LOC_BTN}" href="https://map.kakao.com/link/search/{MAP_Q}" target="_blank" rel="noopener">카카오맵 {ARROW}</a>
           <a class="{LOC_BTN}" href="https://www.google.com/maps/search/?api=1&query={MAP_Q}" target="_blank" rel="noopener">구글 지도 {ARROW}</a>
         </div>

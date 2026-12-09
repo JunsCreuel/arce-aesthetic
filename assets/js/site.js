@@ -2,7 +2,9 @@ const CONFIG = {
   phone: '055-903-3002',
   kakaoUrl: 'https://pf.kakao.com/_xeaxfFC',
   address: '경남 김해시 율하숲길 21 303호',
-  mapUrl: 'https://map.naver.com/p/search/' + encodeURIComponent('경남 김해시 율하숲길 21'),
+  mapUrl: 'https://map.naver.com/p/entry/place/2088530746',
+  geoAddress: '경남 김해시 율하숲길 21',
+  naverMapKey: '',
   formEndpoint: ''
 };
 
@@ -28,6 +30,34 @@ const CONFIG = {
   $$('.js-addr').forEach(el => el.textContent = CONFIG.address);
   $$('.js-map').forEach(a => a.href = CONFIG.mapUrl);
   $$('.js-kakao').forEach(a => a.addEventListener('click', () => { if (window.fbq) fbq('track', 'Contact'); }));
+
+  const nmaps = $$('.js-nmap');
+  if (nmaps.length && CONFIG.naverMapKey) {
+    let loaded = false;
+    const draw = () => {
+      const nm = window.naver && naver.maps;
+      if (!nm || !nm.Service) return;
+      nm.Service.geocode({ query: CONFIG.geoAddress }, (status, res) => {
+        const a = status === nm.Service.Status.OK && res.v2 && res.v2.addresses[0];
+        if (!a) return;
+        const pos = new nm.LatLng(+a.y, +a.x);
+        nmaps.forEach(box => {
+          const map = new nm.Map(box, { center: pos, zoom: 17, scrollWheel: false, zoomControl: true });
+          new nm.Marker({ position: pos, map });
+          box.classList.add('on');
+        });
+      });
+    };
+    const load = () => {
+      if (loaded) return;
+      loaded = true;
+      const tag = document.createElement('script');
+      tag.src = 'https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=' + encodeURIComponent(CONFIG.naverMapKey) + '&submodules=geocoder';
+      tag.onload = draw;
+      document.head.appendChild(tag);
+    };
+    nmaps.forEach(box => io(box, ([e], o) => { if (e.isIntersecting) { o.disconnect(); load(); } }, { rootMargin: '300px' }));
+  }
 
   if (!reduce) {
     const once = (el, cls = 'is-in', th = .3) => io(el, ([e], o) => { if (e.isIntersecting) { el.classList.add(cls); o.disconnect(); } }, { threshold: th });
