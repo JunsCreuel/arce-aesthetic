@@ -9,6 +9,7 @@
     --hh: 72px;
     --ease: cubic-bezier(0.23,1,0.32,1);
   }
+  [hidden] { display: none !important; }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   body { @apply bg-ivory text-text font-sans text-base font-normal antialiased; line-height: 1.75; letter-spacing: -.005em; word-break: keep-all; overflow-wrap: break-word; overflow-x: clip; }
   sup { font-size: smaller; vertical-align: super; line-height: inherit; position: static; }

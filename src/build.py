@@ -2,6 +2,7 @@ import re
 import json
 import html
 import hashlib
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote
 
@@ -147,6 +148,7 @@ MENU = [
     ('관리 프로그램', 'program-face.html', 'program', [('페이스 윤곽 케어', 'program-face.html', 'FACE CONTOUR'), ('안티에이징 케어', 'program-aging.html', 'ANTI-AGING'), ('바디 밸런스 케어', 'program-body.html', 'BODY BALANCE'), ('산전·산후 케어', 'program-mom.html', 'PRENATAL & POSTPARTUM')]),
     ('장비', 'equipment.html', 'equipment', [('LPG® 알리안스', 'equipment.html#lpg', 'LPG'), ('써마웨이브™', 'equipment.html#thermawave', 'THERMAWAVE'), ('자이오닉', 'equipment.html#zionic', 'ZIONIC')]),
     ('고객후기', 'review.html', 'review', [('방문자 리뷰', 'review.html', 'REVIEW')]),
+    ('소식', 'news.html', 'news', [('공지·이벤트', 'news.html', 'NEWS')]),
     ('상담·오시는 길', 'contact.html', 'contact', [('상담 문의', 'contact.html#reserve', 'CONTACT'), ('오시는 길', 'contact.html#clinic', 'LOCATION')]),
 ]
 
@@ -532,6 +534,210 @@ HOME_FIND = [
     ('산전 · 산후 회복', 'program-mom.html'), ('조막얼굴메소드®', 'method.html'), ('정품 장비', 'equipment.html'),
 ]
 
+class _Clean(HTMLParser):
+    TAGS = {'p', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'del', 'a', 'img', 'h2', 'h3', 'h4', 'ul', 'ol', 'li', 'blockquote', 'hr'}
+    VOID = {'br', 'img', 'hr'}
+    DROP = {'script', 'style', 'iframe', 'object', 'embed', 'form', 'input', 'button', 'textarea', 'select', 'svg', 'math'}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.out, self.stack, self.skip = [], [], 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.DROP:
+            self.skip += tag not in self.VOID
+            return
+        if self.skip:
+            return
+        tag = {'h1': 'h2', 'h5': 'h4', 'h6': 'h4'}.get(tag, tag)
+        if tag not in self.TAGS:
+            return
+        a = dict(attrs)
+        extra = ''
+        if tag == 'a':
+            href = (a.get('href') or '').strip()
+            if not re.match(r'^(https?://|mailto:|tel:|#|[\w-]+\.html(#[\w-]*)?$)', href):
+                return
+            extra = f' href="{html.escape(href)}"' + (' target="_blank" rel="noopener"' if href.startswith('http') else '')
+        if tag == 'img':
+            src = (a.get('src') or '').strip()
+            if not re.match(r'^(/assets/|assets/|https://)', src):
+                return
+            extra = f' src="{html.escape(src)}" alt="{html.escape(a.get("alt") or "")}" loading="lazy"'
+        self.out.append(f'<{tag}{extra}>')
+        if tag not in self.VOID:
+            self.stack.append(tag)
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+
+    def handle_endtag(self, tag):
+        if tag in self.DROP:
+            self.skip = max(0, self.skip - 1)
+            return
+        tag = {'h1': 'h2', 'h5': 'h4', 'h6': 'h4'}.get(tag, tag)
+        if self.skip or tag not in self.stack:
+            return
+        while self.stack:
+            t = self.stack.pop()
+            self.out.append(f'</{t}>')
+            if t == tag:
+                break
+
+    def handle_data(self, data):
+        if not self.skip:
+            self.out.append(html.escape(data, quote=False))
+
+
+def clean_html(src):
+    c = _Clean()
+    c.feed(str(src or ''))
+    c.close()
+    return ''.join(c.out) + ''.join(f'</{t}>' for t in reversed(c.stack))
+
+
+def ymd(v):
+    m = re.match(r'(\d{4})-(\d{2})-(\d{2})', str(v or ''))
+    return m.groups() if m else None
+
+
+def dot(v):
+    d = ymd(v)
+    return '.'.join(d) if d else ''
+
+
+def load_posts():
+    out = []
+    for f in sorted((CONTENT / 'posts').glob('*.json')):
+        slug = re.sub(r'[^a-z0-9-]', '', f.stem.lower())
+        if not slug:
+            continue
+        d = json.loads(f.read_text(encoding='utf-8'))
+        if d.get('published') is False or not str(d.get('title') or '').strip():
+            continue
+        d['slug'] = slug
+        d['url'] = f'news-{slug}.html'
+        d['is_event'] = d.get('category') == '이벤트'
+        out.append(d)
+    out.sort(key=lambda d: (str(d.get('date') or ''), d['slug']), reverse=True)
+    out.sort(key=lambda d: not d.get('pinned'))
+    return out
+
+
+POSTS = load_posts()
+CAT_BADGE = 'inline-flex items-center h-6 px-2.5 rounded-full text-[12px] font-semibold tracking-[.02em]'
+
+
+def post_meta(d):
+    cat = f'<span class="{CAT_BADGE} {"bg-bronze text-white" if d["is_event"] else "bg-beige text-ink"}">{esc(d.get("category") or "공지")}</span>'
+    pin = f'<span class="{CAT_BADGE} border border-line text-sub">고정</span>' if d.get('pinned') else ''
+    period = ''
+    if d['is_event'] and (d.get('event_start') or d.get('event_end')):
+        period = f'<span class="text-sub">기간 {dot(d.get("event_start"))} – {dot(d.get("event_end"))}</span>'
+        if ymd(d.get('event_end')):
+            period += f'<span class="{CAT_BADGE} hidden [&.on]:inline-flex bg-ink text-ivory [&[data-st=end]]:bg-mist [&[data-st=end]]:text-sub" data-ev-start="{"-".join(ymd(d.get("event_start")) or ())}" data-ev-end="{"-".join(ymd(d.get("event_end")))}"></span>'
+    return f'<div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px]">{pin}{cat}{period}</div>'
+
+
+def post_thumb(d, cls):
+    t = d.get('thumbnail')
+    if t:
+        src = t.lstrip('/') if t.startswith('/') else t
+        return f'<div class="{cls} overflow-hidden bg-beige"><img class="w-full h-full object-cover" src="{esc(src)}" alt="{esc(d.get("title"))}" loading="lazy"></div>'
+    return f'<div class="{cls} grid place-items-center bg-beige"><img class="w-auto h-12 opacity-60" src="assets/logo.webp" width="260" height="267" alt="" loading="lazy"></div>'
+
+
+def post_card(d):
+    return f'''<a class="group flex flex-col rounded-xl border border-line bg-white overflow-hidden" href="{d["url"]}" data-cat="{esc(d.get("category") or "공지")}" data-reveal>
+        {post_thumb(d, "aspect-[16/10]")}
+        <div class="flex-1 flex flex-col p-6">
+          {post_meta(d)}
+          <h3 class="mt-3 text-[17px] font-semibold tracking-[-.02em] leading-[1.45] line-clamp-2 group-hover:underline underline-offset-4">{esc(d.get("title"))}</h3>
+          <p class="mt-auto pt-4 text-[13px] text-sub tabular-nums">{dot(d.get("date"))}</p>
+        </div>
+      </a>'''
+
+
+def news_home():
+    if not POSTS:
+        return ''
+    return f'''<section class="{SEC}" aria-labelledby="newsT">
+  <div class="{WRAP}">
+    <div class="flex flex-wrap justify-between items-end gap-4 mb-[clamp(32px,4vw,48px)]">
+      <div><h2 id="newsT" class="{DISP} text-[clamp(44px,5vw,72px)] text-ink">News</h2><p class="mt-3 text-[clamp(16px,1vw+10px,19px)] text-sub">아르쎄의 공지와 이벤트 소식입니다.</p></div>
+      <a class="{PILL}" href="news.html">전체 보기 {ARROW}</a>
+    </div>
+    <div class="grid gap-4 md:grid-cols-3">{''.join(post_card(d) for d in POSTS[:3])}</div>
+  </div>
+</section>
+'''
+
+
+PROSE = '[&>*+*]:mt-4 [&_h2]:mt-10 [&_h2]:text-[22px] [&_h2]:font-semibold [&_h2]:tracking-[-.02em] [&_h3]:mt-8 [&_h3]:text-[19px] [&_h3]:font-semibold [&_h4]:mt-6 [&_h4]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:mt-1 [&_a]:underline [&_a]:underline-offset-4 [&_a]:text-bronze [&_img]:w-full [&_img]:h-auto [&_img]:rounded-xl [&_img]:my-6 [&_blockquote]:border-l-2 [&_blockquote]:border-bronze [&_blockquote]:pl-4 [&_blockquote]:text-sub [&_hr]:my-10 [&_hr]:border-line [&_strong]:font-semibold'
+FIELD = 'w-full rounded-lg border border-line bg-white px-4 text-[16px] focus:outline-none focus:border-ink'
+
+
+def comment_block(d):
+    if d.get('comments') is False:
+        return ''
+    return f'''<section id="comments" class="mt-16 pt-10 border-t border-line" data-post="{d["slug"]}" aria-labelledby="cmT" hidden>
+      <h2 id="cmT" class="text-[20px] font-semibold tracking-[-.02em]">댓글 <span class="text-bronze tabular-nums" data-cm-count></span></h2>
+      <ol class="mt-6 grid gap-4" data-cm-list></ol>
+      <p class="mt-6 text-[14px] text-sub" data-cm-empty hidden>아직 공개된 댓글이 없습니다.</p>
+      <form class="mt-10 grid gap-3 rounded-2xl bg-white/70 border border-line p-6" data-cm-form novalidate>
+        <label class="grid gap-1.5 text-[14px] font-medium">닉네임<input class="{FIELD} h-12" name="name" maxlength="20" autocomplete="nickname" required></label>
+        <label class="grid gap-1.5 text-[14px] font-medium">댓글<textarea class="{FIELD} py-3 min-h-[120px] resize-y" name="body" maxlength="1000" required></textarea></label>
+        <label class="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">홈페이지<input name="website" tabindex="-1" autocomplete="off"></label>
+        <p class="text-[13px] text-sub leading-[1.7]">댓글은 원장님 확인 후 공개됩니다. 연락처 등 개인정보는 적지 말아 주세요. 닉네임과 댓글 내용의 처리는 <a class="underline underline-offset-4" href="privacy.html">개인정보처리방침</a>을 따릅니다.</p>
+        <div class="flex flex-wrap items-center gap-4"><button class="{btn_cls('ink', 'sm', '!text-ivory')}" type="submit">댓글 남기기</button><p class="text-[14px]" role="status" data-cm-msg></p></div>
+      </form>
+    </section>'''
+
+
+def news_pages():
+    keep = {d['url'] for d in POSTS}
+    for f in ROOT.glob('news-*.html'):
+        if f.name not in keep:
+            f.unlink()
+    tab = 'inline-flex items-center h-10 px-5 rounded-full text-[14px] border border-line bg-ivory text-sub transition-colors duration-200 hover:border-ink hover:text-text aria-pressed:bg-ink aria-pressed:text-ivory aria-pressed:border-ink'
+    tabs = ''.join(f'<button class="{tab}" type="button" data-news-tab="{v}" aria-pressed="{"true" if v == "" else "false"}">{t}</button>' for t, v in (('전체', ''), ('공지', '공지'), ('이벤트', '이벤트')))
+    grid = ''.join(post_card(d) for d in POSTS) if POSTS else ''
+    body = phero('corridor.webp', 'NEWS', '공지·이벤트', '아르쎄의 공지와 이벤트 소식을 전해 드립니다.', [('공지·이벤트', None)], '50% 50%') + f'''
+<section class="{SEC}">
+  <div class="{WRAP}">
+    <nav class="flex flex-wrap gap-2 mb-8" aria-label="분류">{tabs}</nav>
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" data-news-grid>{grid}</div>
+    <p class="py-20 text-center text-sub"{"" if not POSTS else " hidden"} data-news-empty>등록된 소식이 없습니다.</p>
+  </div>
+</section>
+'''
+    page('news.html', '공지·이벤트 | 아르쎄에스테틱', '아르쎄에스테틱의 공지와 이벤트 소식.', 'news', body)
+    for i, d in enumerate(POSTS):
+        t = d.get('thumbnail')
+        hero_img = ''
+        if t:
+            src = t.lstrip('/') if t.startswith('/') else t
+            hero_img = f'<img class="mt-10 w-full h-auto rounded-2xl" src="{esc(src)}" alt="{esc(d.get("title"))}">'
+        desc = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', html.unescape(clean_html(d.get('body'))))).strip()
+        desc = esc((desc[:110] + '…') if len(desc) > 110 else desc) or esc(d.get('title'))
+        body = f'''<article class="pt-[calc(var(--hh)+clamp(48px,6vw,88px))] pb-[clamp(96px,11vw,160px)]">
+  <div class="{WRAP}"><div class="max-w-[760px] mx-auto">
+    <nav class="text-[13px] text-sub" aria-label="현재 위치"><a class="underline underline-offset-[3px]" href="index.html">홈</a> <span aria-hidden="true">/</span> <a class="underline underline-offset-[3px]" href="news.html">공지·이벤트</a></nav>
+    <div class="mt-6">{post_meta(d)}</div>
+    <h1 class="mt-4 {SERIF} text-[clamp(26px,3vw,40px)] text-ink">{esc(d.get("title"))}</h1>
+    <p class="mt-3 text-[14px] text-sub tabular-nums">{dot(d.get("date"))}</p>
+    {hero_img}
+    <div class="mt-10 text-[16px] leading-[1.85] {PROSE}">{clean_html(d.get("body"))}</div>
+    {comment_block(d)}
+    <div class="mt-16 flex justify-center"><a class="{PILL}" href="news.html">목록으로 {ARROW}</a></div>
+  </div></div>
+</article>
+'''
+        page(d['url'], f'{esc(d.get("title"))} | 아르쎄에스테틱', desc, 'news', body)
+    index = [{'slug': d['slug'], 'title': str(d.get('title')), 'date': str(d.get('date') or ''), 'comments': d.get('comments') is not False} for d in POSTS]
+    (ROOT / 'news-index.json').write_text(json.dumps(index, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+
+
 home = f'''{hero_slider()}
 {notice_bar()}
 <section class="grid lg:grid-cols-2">
@@ -558,7 +764,7 @@ home = f'''{hero_slider()}
   </div>
 </section>
 
-<section id="reviews" class="{SEC} bg-mist" aria-labelledby="rvT">
+{news_home()}<section id="reviews" class="{SEC} bg-mist" aria-labelledby="rvT">
   <div class="{WRAP}">
     <div class="text-center mb-[clamp(40px,5vw,64px)]">
       <h2 id="rvT" class="{DISP} text-[clamp(44px,5vw,72px)] text-ink">Review</h2>
@@ -1028,9 +1234,11 @@ privacy = f'''
     <p class="mt-5 text-sub">아르쎄에스테틱(이하 “아르쎄”)은 「개인정보 보호법」을 준수하며, 고객의 개인정보를 적법하고 공정하게 처리합니다. 본 방침은 아르쎄 홈페이지 이용과, 홈페이지에서 연결되는 카카오톡 채널·전화 상담에 적용됩니다.</p>
 
     <h2 class="{P_H}">1. 홈페이지에서 수집하는 개인정보</h2>
-    <ul class="{P_UL}">
-      <li>아르쎄 홈페이지는 상담 신청서 등 개인정보를 입력받는 기능이 없으며, 개인정보를 직접 수집하지 않습니다.</li>
-      <li>홈페이지는 쿠키와 브라우저 저장 공간(localStorage, sessionStorage)을 사용하지 않습니다.</li>
+    <p class="text-sub mb-4">홈페이지에서 개인정보를 입력받는 곳은 공지·이벤트 게시글의 댓글뿐입니다. 상담 신청서 등 그 밖의 입력 기능은 없습니다.</p>
+    {ptable([('처리 항목', '닉네임, 댓글 내용'), ('자동 생성 정보', '도배·광고 등 부정 이용 방지를 위해 IP 주소를 원래 값으로 되돌릴 수 없게 변환한 값'), ('처리 목적', '댓글 게시와 답글, 부정 이용 방지'), ('보유 기간', '공개된 댓글은 게시글이 삭제되거나 작성자가 삭제를 요청할 때까지 보관합니다. 공개되지 않은 댓글과 변환한 IP 값은 작성일로부터 30일이 지나면 자동으로 삭제합니다.')])}
+    <ul class="{P_UL} mt-4">
+      <li>댓글은 대표원장이 확인한 뒤 공개되며, 연락처 등 개인정보는 댓글에 적지 말아 주세요.</li>
+      <li>홈페이지는 방문객에게 쿠키와 브라우저 저장 공간(localStorage, sessionStorage)을 사용하지 않습니다. 관리자 페이지는 관리자 로그인 유지에만 이를 사용합니다.</li>
       <li>접속 통계나 광고 추적 도구(Google Analytics, 메타 픽셀 등)를 사용하지 않습니다.</li>
       <li>홈페이지 접속 시 호스팅·보안 서비스(GitHub, Cloudflare)에 접속 일시, IP 주소 등 기본 접속 기록이 남을 수 있습니다. 아르쎄는 이 기록을 따로 수집하거나 이용하지 않습니다.</li>
     </ul>
@@ -1050,16 +1258,20 @@ privacy = f'''
     <ul class="{P_UL}">
       <li>홈페이지 전체에 암호화 통신(HTTPS) 적용</li>
       <li>상담 내용을 확인하는 인원을 대표원장 등 꼭 필요한 인원으로 제한</li>
-      <li>홈페이지와 카카오톡 채널 관리 계정에 2단계 인증 적용</li>
+      <li>홈페이지 관리자 페이지와 카카오톡 채널 관리 계정에 2단계 인증 적용</li>
+      <li>댓글 관리 화면은 등록된 관리자만 접속 가능</li>
     </ul>
 
     <h2 class="{P_H}">6. 외부 서비스 (투명 고지)</h2>
     <ul class="{P_UL}">
       <li>GitHub, Inc. (미국): 홈페이지 파일 호스팅</li>
-      <li>Cloudflare, Inc. (미국): 도메인 연결, 보안 연결, 콘텐츠 전송</li>
+      <li>Cloudflare, Inc. (미국): 도메인 연결, 보안 연결, 콘텐츠 전송, 댓글 저장</li>
       <li>Google Fonts, jsDelivr: 웹폰트 제공. 글꼴을 불러올 때 접속 기록이 해당 서비스에 남을 수 있습니다.</li>
       <li>카카오톡 채널, 카카오맵, 네이버 지도: 버튼을 누를 때만 해당 서비스로 이동하며, 이후에는 각 서비스의 개인정보 처리방침이 적용됩니다.</li>
     </ul>
+    <p class="mt-6 mb-4 text-ink font-medium">개인정보의 국외 이전</p>
+    {ptable([('이전받는 자', 'Cloudflare, Inc.'), ('이전 국가', '미국 등 Cloudflare 데이터센터 소재 국가 (아시아·태평양 지역 서버 우선 사용)'), ('이전 항목', '닉네임, 댓글 내용, 변환한 IP 값'), ('이전 일시·방법', '댓글을 작성할 때 암호화 통신으로 전송'), ('이용 목적', '댓글 저장과 관리'), ('보유 기간', '위 1번의 보유 기간과 같음')])}
+    <p class="mt-3 text-sub">국외 이전을 원하지 않으시면 댓글을 작성하지 않으시면 되며, 이 경우에도 홈페이지 이용과 상담에는 제한이 없습니다.</p>
 
     <h2 class="{P_H}">7. 개인정보 보호책임자 및 문의처</h2>
     {ptable([('개인정보 보호책임자', '조외현 원장'), ('전화', '<span class="js-tel-text tabular-nums"></span>'), ('카카오톡', '<a class="js-kakao underline underline-offset-4" href="#">아르쎄에스테틱 채널</a>')])}
@@ -1077,4 +1289,13 @@ privacy = f'''
   </div></div>
 </section>
 '''
-page('privacy.html', '개인정보처리방침 | 아르쎄에스테틱', '아르쎄에스테틱 개인정보처리방침. 상담 예약 신청 시 수집하는 개인정보 항목, 이용 목적, 보유 기간과 파기 안내.', '', privacy)
+page('privacy.html', '개인정보처리방침 | 아르쎄에스테틱', '아르쎄에스테틱 개인정보처리방침. 댓글과 상담 시 처리하는 개인정보 항목, 이용 목적, 보유 기간과 파기 안내.', '', privacy)
+
+news_pages()
+
+STATIC_PAGES = ['', 'brand.html', 'method.html', 'program-face.html', 'program-aging.html', 'program-body.html', 'program-mom.html', 'equipment.html', 'review.html', 'news.html', 'contact.html', 'director.html', 'privacy.html']
+BASE_DATE = '2026-12-09'
+latest = max([BASE_DATE] + ['-'.join(ymd(d.get('date'))) for d in POSTS if ymd(d.get('date'))])
+urls = [(f'{SITE}/{u}', latest if u in ('', 'news.html') else BASE_DATE) for u in STATIC_PAGES]
+urls += [(f'{SITE}/{d["url"]}', max(BASE_DATE, '-'.join(ymd(d.get('date')) or ('2026', '12', '09')))) for d in POSTS]
+(ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{u}</loc><lastmod>{m}</lastmod></url>\n' for u, m in urls) + '</urlset>\n', encoding='utf-8')

@@ -1,0 +1,20 @@
+{
+  "name": "arce-comments",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "arceaesthetic.com/api/*", "zone_name": "arceaesthetic.com" },
+    { "pattern": "arceaesthetic.com/admin/api/*", "zone_name": "arceaesthetic.com" }
+  ],
+  "d1_databases": [
+    { "binding": "DB", "database_name": "arce-comments", "database_id": "00000000-0000-0000-0000-000000000000" }
+  ],
+  "triggers": { "crons": ["17 18 * * *"] },
+  "vars": {
+    "SITE_ORIGIN": "https://arceaesthetic.com",
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": "",
+    "ADMIN_EMAILS": ""
+  }
+}

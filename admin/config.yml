@@ -31,6 +31,73 @@ editor:
   preview: false
 
 collections:
+  - name: news
+    label: 공지·이벤트
+    label_singular: 게시글
+    description: 홈페이지 "소식" 메뉴에 올라가는 글입니다. 댓글 승인·답글은 댓글 관리 화면(arceaesthetic.com/admin/comments.html)에서 합니다.
+    icon: campaign
+    folder: content/posts
+    extension: json
+    format: json
+    create: true
+    delete: true
+    slug: '{{year}}{{month}}{{day}}-{{uuid_shorter}}'
+    summary: '[{{category}}] {{title}}'
+    sortable_fields:
+      - { field: date, label: 게시일, default_sort: desc }
+      - title
+    fields:
+      - name: title
+        label: 제목
+      - name: category
+        label: 분류
+        widget: select
+        options: ['공지', '이벤트']
+        default: 공지
+      - name: date
+        label: 게시일
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        default: '{{now}}'
+      - name: published
+        label: 홈페이지에 공개
+        widget: boolean
+        default: true
+        hint: 끄면 저장만 되고 홈페이지에는 보이지 않습니다.
+      - name: pinned
+        label: 목록 맨 위에 고정
+        widget: boolean
+        default: false
+      - name: event_start
+        label: 이벤트 시작일
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        required: false
+        hint: 이벤트 글일 때만 입력합니다. 기간에 따라 "예정·진행 중·종료"가 자동으로 표시됩니다.
+      - name: event_end
+        label: 이벤트 종료일
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        required: false
+      - name: thumbnail
+        label: 대표 사진 (선택)
+        widget: image
+        required: false
+        hint: 목록 카드와 글 맨 위에 보입니다. 가로 사진을 권장합니다.
+      - name: body
+        label: 내용
+        widget: richtext
+        format: html
+        hint: 사진은 본문 중간에도 넣을 수 있습니다. 효과를 장담하거나 "최고·유일" 같은 표현은 피해 주세요.
+      - name: comments
+        label: 댓글 받기
+        widget: boolean
+        default: true
+        hint: 댓글은 승인한 것만 공개됩니다. [댓글 관리 화면 열기](/admin/comments.html)
+
   - name: basic
     label: 매장 정보
     icon: storefront
