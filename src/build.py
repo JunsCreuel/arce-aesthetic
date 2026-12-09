@@ -96,7 +96,7 @@ def header(cur):
   <div class="{WRAP} h-hh flex items-center justify-between gap-6">
     <a href="index.html" class="flex items-center min-h-12" aria-label="아르쎄에스테틱 홈"><img class="block w-auto h-[38px] sm:h-[46px]" src="assets/logo-header.png" width="152" height="56" alt="ARCÉ 아르쎄에스테틱"></a>
     <nav class="hidden xl:flex gap-1" aria-label="주요 메뉴">{items}</nav>
-    <a href="contact.html#reserve" class="{btn_cls('ink', 'sm', 'hidden xl:flex !text-ivory')}">상담 예약</a>
+    <a href="#" class="{btn_cls('ink', 'sm', 'hidden xl:flex !text-ivory')} js-kakao">카카오톡 예약</a>
     <button class="group grid xl:hidden w-12 h-12 place-items-center -mr-3" id="burger" aria-label="메뉴 열기" aria-expanded="false" aria-controls="drawer"><span class="flex flex-col"><i class="block w-6 h-[1.5px] bg-text transition-transform duration-[250ms] {EASE} group-aria-expanded:translate-y-[4.25px] group-aria-expanded:rotate-45"></i><i class="block w-6 h-[1.5px] mt-[7px] bg-text transition-transform duration-[250ms] {EASE} group-aria-expanded:-translate-y-[4.25px] group-aria-expanded:-rotate-45"></i></span></button>
   </div>
 </header>
@@ -223,12 +223,11 @@ def phero(img, en, title, desc, crumbs, pos='50% 50%'):
 
 
 def ctaband(title, desc, care=None):
-    href = f'contact.html?care={care}#reserve' if care else 'contact.html#reserve'
     return f'''<section class="bg-ivory border-t border-line py-[clamp(72px,8vw,112px)]">
   <div class="{WRAP} flex flex-wrap justify-between items-center gap-x-10 gap-y-6">
     <div><h2 class="{SERIF} text-[clamp(22px,2.2vw,32px)] text-ink">{title}</h2><p class="mt-2.5 text-ink opacity-80">{desc}</p></div>
     <div class="flex flex-wrap gap-2">
-      <a class="{btn_cls('ink')}" href="{href}">상담 예약</a>
+      {kakao_btn(extra='!text-ivory')}
     </div>
   </div>
 </section>'''
@@ -376,7 +375,7 @@ def location_sec(sid='clinic', title_tag='h2'):
         ('휴무', '일요일 정기휴무'),
         ('주차', '건물 지하주차장 이용'),
         ('전화', '<a class="js-tel js-tel-text underline underline-offset-4 decoration-line" href="#"></a>'),
-        ('상담', '<a class="js-kakao underline underline-offset-4 decoration-line" href="#">카카오톡 상담</a> · <a class="underline underline-offset-4 decoration-line" href="contact.html#reserve">상담 예약 신청</a>'),
+        ('상담', '<a class="js-kakao underline underline-offset-4 decoration-line" href="#">카카오톡 상담</a>'),
     ]
     dl = ''.join(f'<div class="grid grid-cols-[88px_minmax(0,1fr)] gap-4 py-4 border-b border-line"><dt class="text-[14px] font-semibold text-bronze">{k}</dt><dd class="text-[15px] leading-[1.7]">{v}</dd></div>' for k, v in rows)
     return f"""<section id="{sid}" class="{SEC} bg-mist" aria-labelledby="{sid}T">
@@ -698,7 +697,7 @@ method = f"""<section id="top" class="relative isolate flex items-center justify
     <img class="mx-auto w-auto h-[72px]" src="assets/logo.webp" width="260" height="267" alt="{ALT["logo.webp"]}" loading="lazy">
     <h2 class="mt-8 text-[clamp(22px,2.2vw,32px)] font-semibold tracking-[-.03em]">내 얼굴의 균형, 진단부터 받아보세요.</h2>
     <p class="mt-3 text-sub">조막얼굴메소드® 상담은 대표원장이 직접 진행합니다.</p>
-    <a class="{PILL} mt-8 bg-ink text-ivory border-ink hover:bg-bronze hover:border-bronze" href="contact.html?care=조막얼굴 윤곽관리#reserve">상담 예약 {ARROW}</a>
+    <a class="{PILL} mt-8 bg-ink text-ivory border-ink hover:bg-bronze hover:border-bronze js-kakao" href="#">카카오톡 예약 {ARROW}</a>
   </div>
 </section>
 """
@@ -794,7 +793,7 @@ def program(fn, img, pos, en, title, desc, intro, recs, steps, devices, note, ca
     <img class="mx-auto w-auto h-[72px]" src="assets/logo.webp" width="260" height="267" alt="{ALT["logo.webp"]}" loading="lazy">
     <h2 class="mt-8 text-[clamp(22px,2.2vw,32px)] font-semibold tracking-[-.03em]">{title}, 상담으로 시작하세요.</h2>
     <p class="mt-3 text-sub">현재 상태를 진단한 뒤 필요한 관리와 회차를 안내해 드립니다.</p>
-    <a class="{PILL} mt-8 bg-ink text-ivory border-ink hover:bg-bronze hover:border-bronze" href="contact.html?care={care}#reserve">상담 예약 {ARROW}</a>
+    <a class="{PILL} mt-8 bg-ink text-ivory border-ink hover:bg-bronze hover:border-bronze js-kakao" href="#">카카오톡 예약 {ARROW}</a>
   </div>
 </section>
 '''
@@ -918,23 +917,22 @@ contact = phero('entrance.webp', 'CONTACT &amp; LOCATION', '상담·오시는 �
     <div>
       <h2 id="resvT" class="{SERIF} text-[clamp(26px,2.6vw,38px)]">상담 문의</h2>
       <p class="mt-4 text-[clamp(16px,1vw+11px,20px)] text-sub">상담 후 결정하셔도 괜찮습니다.</p>
-      <div class="flex flex-wrap gap-x-8 gap-y-2 mt-8">
-        <a class="{MORE} js-kakao" href="#">카카오톡 상담 {ARROW}</a>
-        <a class="{MORE} js-tel" href="#">전화 <span class="js-tel-text"></span> {ARROW}</a>
-      </div>
-      <figure class="mt-10 max-w-[420px] aspect-[4/5] overflow-hidden rounded-[4px] bg-beige" data-ph data-par><img class="w-full h-full object-cover" src="assets/consult.webp" width="1080" height="1186" alt="대표원장이 상담실에서 고객과 마주 앉아 상담하는 모습" loading="lazy" style="object-position:60% 50%"></figure>
+      <figure class="hidden lg:block mt-10 max-w-[420px] aspect-[4/5] overflow-hidden rounded-[4px] bg-beige" data-ph data-par><img class="w-full h-full object-cover" src="assets/consult.webp" width="1080" height="1186" alt="대표원장이 상담실에서 고객과 마주 앉아 상담하는 모습" loading="lazy" style="object-position:60% 50%"></figure>
     </div>
-    <div>
-      <form class="grid gap-6 content-start group-[.sent]/resv:hidden" id="form" novalidate>
-        <div class="group" id="fName"><label class="{F_LABEL}" for="name">이름</label><input class="{F_INPUT}" type="text" id="name" autocomplete="name" placeholder="홍길동"><p class="{F_MSG}">이름을 입력해 주세요.</p></div>
-        <div class="group" id="fPhone"><label class="{F_LABEL}" for="phone">연락처</label><input class="{F_INPUT}" type="tel" id="phone" autocomplete="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000"><p class="{F_MSG}">휴대폰 번호를 정확히 입력해 주세요.</p></div>
-        <div class="group" id="fArea"><label class="{F_LABEL}" for="area">관리받고 싶은 부위</label><input class="{F_INPUT}" type="text" id="area" autocomplete="off" placeholder="예) 턱선, 얼굴 붓기, 어깨 뭉침"></div>
-        <div class="group" id="fAgree"><label class="grid grid-cols-[22px_minmax(0,1fr)] gap-x-3 items-start text-[14px] leading-[1.6] text-sub cursor-pointer"><input class="appearance-none w-[22px] h-[22px] m-0 border-[1.5px] border-mute rounded-md bg-ivory grid place-items-center cursor-pointer transition-colors duration-150 {EASE} after:content-[''] after:w-1.5 after:h-[11px] after:border-solid after:border-white after:border-t-0 after:border-l-0 after:border-r-2 after:border-b-2 after:-translate-y-px after:rotate-45 after:opacity-0 checked:bg-ink checked:border-ink checked:after:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 group-[.err]:border-error" type="checkbox" id="agree"><span class="pt-px">[필수] 상담 예약을 위한 개인정보(이름, 연락처, 관리받고 싶은 부위) 수집·이용에 동의합니다. 신청일로부터 6개월간 보관 후 파기됩니다. <a class="underline underline-offset-4 text-text" href="privacy.html" target="_blank" rel="noopener">자세히 보기</a></span></label><p class="{F_MSG}">개인정보 수집·이용에 동의해 주세요.</p></div>
-        <div class="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true"><label for="website">website</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
-        <button class="{btn_cls('ink', extra='w-full disabled:opacity-60 disabled:cursor-wait')}" type="submit">상담 예약 신청</button>
-        <p class="hidden text-[14px] leading-[1.6] text-error" id="fSend" role="alert">신청이 전송되지 않았어요. 번거로우시겠지만 전화(<a class="js-tel js-tel-text underline underline-offset-4 whitespace-nowrap" href="#"></a>)나 <a class="js-kakao underline underline-offset-4" href="#">카카오톡</a>으로 문의해 주세요.</p>
-      </form>
-      <div class="hidden content-center gap-3 py-12 group-[.sent]/resv:grid group-[.sent]/resv:animate-swap" role="status"><b class="text-[32px] tracking-[-.03em]">신청이 접수되었습니다.</b><p class="text-sub">영업시간 내에 연락드려 예약 시간을 확정해 드릴게요.</p></div>
+    <div class="self-start lg:sticky lg:top-[calc(var(--hh)+40px)] rounded-2xl bg-white/70 border border-line p-[clamp(28px,4vw,48px)]">
+      <h3 class="{SERIF} text-[clamp(22px,2vw,28px)] text-ink">카카오톡으로 예약하기</h3>
+      <p class="mt-3 text-sub">아르쎄 카카오톡 채널에서 바로 예약하실 수 있습니다.</p>
+      <ol class="mt-8 grid gap-5 [counter-reset:st] [&>li]:grid [&>li]:grid-cols-[32px_minmax(0,1fr)] [&>li]:gap-4 [&>li]:items-start [&>li]:text-[16px] [&>li]:leading-[1.65] [&>li]:before:[counter-increment:st] [&>li]:before:content-[counter(st)] [&>li]:before:w-8 [&>li]:before:h-8 [&>li]:before:rounded-full [&>li]:before:bg-beige [&>li]:before:text-bronze [&>li]:before:text-[14px] [&>li]:before:font-semibold [&>li]:before:grid [&>li]:before:place-items-center">
+        <li>아래 버튼을 눌러 아르쎄 카카오톡 채널을 엽니다.</li>
+        <li>원하시는 날짜와 시간, 관리받고 싶은 부위를 남겨 주세요.</li>
+        <li>영업시간 내에 답변드리고 예약을 확정해 드립니다.</li>
+      </ol>
+      <div class="mt-10 grid gap-2.5">
+        {kakao_btn(extra='w-full !text-ivory')}
+        <a class="{btn_cls('line', extra='w-full')} js-tel" href="#">{PHONE}전화 <span class="js-tel-text"></span></a>
+      </div>
+      <p class="mt-6 text-[13px] leading-[1.6] text-sub">월요일 – 토요일 10:00 – 21:00 · 일요일 정기휴무</p>
+    </div>
     </div>
   </div>
 </section>
@@ -955,66 +953,46 @@ privacy = f'''
 <section class="pt-[calc(var(--hh)+clamp(56px,7vw,104px))] pb-[clamp(96px,11vw,160px)]" aria-labelledby="privT">
   <div class="{WRAP}"><div class="max-w-[820px] text-[15px] leading-[1.8]">
     <h1 id="privT" class="{SERIF} text-[clamp(28px,3vw,40px)] text-ink">개인정보처리방침</h1>
-    <p class="mt-5 text-sub">아르쎄에스테틱(이하 “아르쎄”)은 「개인정보 보호법」을 준수하며, 고객의 개인정보를 적법하고 공정하게 수집·처리합니다. 본 방침은 홈페이지 상담 예약 신청 시 처리되는 개인정보에 적용됩니다.</p>
+    <p class="mt-5 text-sub">아르쎄에스테틱(이하 “아르쎄”)은 「개인정보 보호법」을 준수하며, 고객의 개인정보를 적법하고 공정하게 처리합니다. 본 방침은 아르쎄 홈페이지 이용과, 홈페이지에서 연결되는 카카오톡 채널·전화 상담에 적용됩니다.</p>
 
-    <h2 class="{P_H}">1. 수집 항목</h2>
+    <h2 class="{P_H}">1. 홈페이지에서 수집하는 개인정보</h2>
     <ul class="{P_UL}">
-      <li>필수: 이름, 연락처(휴대폰 번호)</li>
-      <li>선택: 관리받고 싶은 부위</li>
-      <li>신청과 함께 기록되는 정보: 신청 시각, 신청한 페이지 주소</li>
-      <li>자동 수집: 홈페이지 접속 시 호스팅·보안 서비스(GitHub, Cloudflare)에 접속 일시, IP 주소 등 기본 접속 기록이 남을 수 있습니다. 아르쎄는 이 기록을 따로 수집하거나 이용하지 않습니다.</li>
+      <li>아르쎄 홈페이지는 상담 신청서 등 개인정보를 입력받는 기능이 없으며, 개인정보를 직접 수집하지 않습니다.</li>
+      <li>홈페이지는 쿠키와 브라우저 저장 공간(localStorage, sessionStorage)을 사용하지 않습니다.</li>
+      <li>접속 통계나 광고 추적 도구(Google Analytics, 메타 픽셀 등)를 사용하지 않습니다.</li>
+      <li>홈페이지 접속 시 호스팅·보안 서비스(GitHub, Cloudflare)에 접속 일시, IP 주소 등 기본 접속 기록이 남을 수 있습니다. 아르쎄는 이 기록을 따로 수집하거나 이용하지 않습니다.</li>
     </ul>
 
-    <h2 class="{P_H}">2. 수집 및 이용 목적</h2>
-    <ul class="{P_UL}">
-      <li>상담 예약 접수, 예약 시간 확정을 위한 연락</li>
-      <li>상담 문의 기록 관리</li>
-    </ul>
-    <p class="mt-4 text-sub">아르쎄는 위 목적 외의 용도로 개인정보를 이용하지 않으며, 광고·마케팅 목적으로 이용하지 않습니다.</p>
+    <h2 class="{P_H}">2. 상담·예약 시 처리하는 개인정보</h2>
+    <p class="text-sub mb-4">상담과 예약은 카카오톡 채널 또는 전화로 받습니다.</p>
+    {ptable([('처리 항목', '카카오톡 프로필 이름, 고객이 상담 중에 직접 남긴 내용(연락처, 희망 날짜·시간, 관리받고 싶은 부위 등)'), ('처리 목적', '상담 응대, 예약 확정과 변경 안내'), ('보관 위치', '카카오톡 채널 대화 기록 (카카오의 개인정보 처리방침이 함께 적용됩니다)'), ('보유 기간', '상담·예약 목적을 달성하면 지체 없이 파기하며, 고객이 요청하시면 즉시 삭제합니다.')])}
+    <p class="mt-4 text-sub">아르쎄는 위 목적 외의 용도로 개인정보를 이용하지 않으며, 고객의 동의 없이 광고·마케팅 목적으로 이용하지 않습니다.</p>
 
-    <h2 class="{P_H}">3. 보유 및 이용 기간</h2>
-    <p class="text-sub">상담 예약 신청 정보는 신청일로부터 6개월간 보관한 뒤 지체 없이 파기합니다. 보관 기간이 지난 정보는 매일 자동으로 확인해 복구할 수 없는 방법으로 삭제하며, 고객이 삭제를 요청하시면 보관 기간과 관계없이 즉시 파기합니다. 단, 관계 법령에 따라 보관이 필요한 경우 해당 기간 동안 보관합니다.</p>
+    <h2 class="{P_H}">3. 제3자 제공</h2>
+    <p class="text-sub">아르쎄는 고객의 동의 없이 개인정보를 제3자에게 제공하지 않습니다. 다만 법령에 따라 요구되는 경우는 예외로 합니다.</p>
 
-    <h2 class="{P_H}">4. 제3자 제공</h2>
-    <p class="text-sub">아르쎄는 고객의 동의 없이 개인정보를 제3자에게 제공하지 않습니다. 다만 법령에 따라 요구되는 경우는 예외로 합니다. 상담 신청 정보는 대표원장 등 상담에 필요한 범위에서 권한을 받은 인원만 확인합니다.</p>
-
-    <h2 class="{P_H}">5. 고객의 권리</h2>
+    <h2 class="{P_H}">4. 고객의 권리</h2>
     <p class="text-sub">고객은 언제든지 본인의 개인정보 열람, 정정, 삭제, 처리 정지를 요청할 수 있습니다. 전화(<a class="js-tel js-tel-text underline underline-offset-4 whitespace-nowrap" href="#"></a>), <a class="js-kakao underline underline-offset-4" href="#">카카오톡 채널</a> 또는 매장 방문으로 요청하시면 지체 없이 조치합니다.</p>
 
-    <h2 class="{P_H}">6. 안전성 확보 조치</h2>
+    <h2 class="{P_H}">5. 안전성 확보 조치</h2>
     <ul class="{P_UL}">
-      <li>홈페이지와 신청 정보 전송 구간 전체에 암호화 통신(HTTPS) 적용</li>
-      <li>신청 정보 확인 인원을 대표원장 등 꼭 필요한 인원으로 제한</li>
-      <li>신청 정보를 보관하는 계정에 2단계 인증 적용</li>
-      <li>보관 기간이 지난 정보 자동 삭제</li>
+      <li>홈페이지 전체에 암호화 통신(HTTPS) 적용</li>
+      <li>상담 내용을 확인하는 인원을 대표원장 등 꼭 필요한 인원으로 제한</li>
+      <li>홈페이지와 카카오톡 채널 관리 계정에 2단계 인증 적용</li>
     </ul>
 
-    <h2 class="{P_H}">7. 상담 예약 신청 데이터 처리 방식 (투명 고지)</h2>
+    <h2 class="{P_H}">6. 외부 서비스 (투명 고지)</h2>
     <ul class="{P_UL}">
-      <li>상담 예약을 신청하면 입력 내용이 암호화 통신으로 Google Apps Script에 전송되고, 아르쎄가 관리하는 구글 스프레드시트에 한 줄로 저장됩니다. 동시에 매장 대표 이메일로 신청 알림(이름, 연락처, 관리받고 싶은 부위, 신청 시각)이 발송됩니다.</li>
-      <li>홈페이지 자체에는 신청 내용이 저장되지 않습니다.</li>
-      <li>홈페이지는 쿠키와 브라우저 저장 공간(localStorage, sessionStorage)을 사용하지 않습니다. 입력하신 내용은 제출 전까지 브라우저 화면에만 있습니다.</li>
-      <li>접속 통계나 광고 추적 도구(Google Analytics, 메타 픽셀 등)를 사용하지 않습니다.</li>
-      <li>자동 등록 프로그램을 막기 위해 화면에 보이지 않는 입력칸을 두며, 이 칸이 채워진 신청은 저장하지 않습니다.</li>
-      <li>Google 서비스의 실행 기록에는 처리 시각, 처리 상태 등이 남을 수 있습니다.</li>
-      <li>외부 서비스 및 처리 위탁
-        <ul class="mt-2 grid gap-1.5 list-[circle] pl-5">
-          <li>Google LLC (미국): 상담 신청 정보 저장(구글 스프레드시트, Apps Script), 신청 알림 메일 발송(Gmail)</li>
-          <li>GitHub, Inc. (미국): 홈페이지 파일 호스팅. 상담 신청 정보는 전달되지 않습니다.</li>
-          <li>Cloudflare, Inc. (미국): 도메인 연결, 보안 연결, 콘텐츠 전송. 상담 신청 정보는 전달되지 않습니다.</li>
-          <li>Google Fonts, jsDelivr: 웹폰트 제공. 글꼴을 불러올 때 접속 기록이 해당 서비스에 남을 수 있습니다.</li>
-          <li>카카오톡 채널, 카카오맵, 네이버 지도: 버튼을 누를 때만 해당 서비스로 이동하며, 이후에는 각 서비스의 개인정보 처리방침이 적용됩니다.</li>
-        </ul>
-      </li>
+      <li>GitHub, Inc. (미국): 홈페이지 파일 호스팅</li>
+      <li>Cloudflare, Inc. (미국): 도메인 연결, 보안 연결, 콘텐츠 전송</li>
+      <li>Google Fonts, jsDelivr: 웹폰트 제공. 글꼴을 불러올 때 접속 기록이 해당 서비스에 남을 수 있습니다.</li>
+      <li>카카오톡 채널, 카카오맵, 네이버 지도: 버튼을 누를 때만 해당 서비스로 이동하며, 이후에는 각 서비스의 개인정보 처리방침이 적용됩니다.</li>
     </ul>
 
-    <h2 class="{P_H}">8. 개인정보의 국외 이전</h2>
-    {ptable([('이전받는 자', 'Google LLC'), ('이전되는 국가', '미국 등 Google이 운영하는 데이터센터 소재 국가'), ('이전 일시와 방법', '상담 예약 신청 시 암호화 통신으로 전송'), ('이전 항목', '이름, 연락처, 관리받고 싶은 부위, 신청 시각, 신청한 페이지 주소'), ('이용 목적', '상담 신청 정보 저장, 신청 알림 메일 발송'), ('보유·이용 기간', '신청일로부터 6개월'), ('거부 방법', '국외 이전을 원하지 않으시면 홈페이지 신청 대신 전화 또는 카카오톡으로 상담을 신청하실 수 있습니다.')])}
-
-    <h2 class="{P_H}">9. 개인정보 보호책임자 및 문의처</h2>
+    <h2 class="{P_H}">7. 개인정보 보호책임자 및 문의처</h2>
     {ptable([('개인정보 보호책임자', '조외현 원장'), ('전화', '<span class="js-tel-text tabular-nums"></span>'), ('카카오톡', '<a class="js-kakao underline underline-offset-4" href="#">아르쎄에스테틱 채널</a>')])}
 
-    <h2 class="{P_H}">10. 권익침해 구제 방법</h2>
+    <h2 class="{P_H}">8. 권익침해 구제 방법</h2>
     <p class="text-sub mb-3">개인정보 침해에 대한 상담이나 신고가 필요하시면 아래 기관에 문의하실 수 있습니다.</p>
     <ul class="{P_UL}">
       <li>개인정보분쟁조정위원회: 1833-6972 (www.kopico.go.kr)</li>

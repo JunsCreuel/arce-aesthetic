@@ -4,8 +4,7 @@ const CONFIG = {
   address: '경남 김해시 율하숲길 21 303호',
   mapUrl: 'https://map.naver.com/p/entry/place/2088530746',
   geoAddress: '경남 김해시 율하숲길 21',
-  naverMapKey: '',
-  formEndpoint: ''
+  naverMapKey: ''
 };
 
 (() => {
@@ -324,8 +323,6 @@ const CONFIG = {
 
   $$('[data-ba]').forEach(ba => { const r = $('input', ba); r.addEventListener('input', () => ba.style.setProperty('--p', r.value + '%')); });
 
-  const area = $('#area');
-  if (area) { const q = new URLSearchParams(location.search).get('care'); if (q && !area.value) area.value = q; }
 
   const cImg = $('#clinicImg');
   const cUpd = () => {
@@ -350,35 +347,4 @@ const CONFIG = {
   };
   addEventListener('scroll', () => requestAnimationFrame(onScroll), { passive: true });
   onScroll();
-
-  const form = $('#form');
-  if (form) {
-    const phone = $('#phone');
-    phone.addEventListener('input', () => {
-      const d = phone.value.replace(/\D/g, '').slice(0, 11);
-      phone.value = d.length < 4 ? d : d.length < 8 ? `${d.slice(0, 3)}-${d.slice(3)}` : `${d.slice(0, 3)}-${d.slice(3, d.length - 4)}-${d.slice(-4)}`;
-    });
-    form.addEventListener('submit', async e => {
-      e.preventDefault();
-      const name = $('#name').value.trim(), tel = phone.value.replace(/\D/g, ''), agree = $('#agree').checked;
-      $('#fName').classList.toggle('err', !name);
-      $('#fPhone').classList.toggle('err', !/^01\d{8,9}$/.test(tel));
-      $('#fAgree').classList.toggle('err', !agree);
-      const bad = $('.err', form); if (bad) { $('input', bad).focus(); return; }
-      const btn = $('button[type=submit]', form), fail = $('#fSend'), hp = $('#website');
-      if (btn.disabled) return;
-      const data = { name, phone: phone.value, area: area ? area.value.trim() : '', page: location.href, website: hp ? hp.value : '' };
-      const label = btn.textContent;
-      btn.disabled = true; btn.textContent = '전송 중…'; fail.classList.add('hidden');
-      try {
-        if (!CONFIG.formEndpoint) throw new Error('no endpoint');
-        await fetch(CONFIG.formEndpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) });
-      } catch (err) {
-        btn.disabled = false; btn.textContent = label; fail.classList.remove('hidden');
-        return;
-      }
-      if (window.fbq) fbq('track', 'Lead');
-      $('#resvBox').classList.add('sent');
-    });
-  }
 })();
