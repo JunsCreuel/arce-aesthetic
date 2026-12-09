@@ -1,12 +1,89 @@
 import re
 import json
+import html
+import hashlib
 from pathlib import Path
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = 'https://arceaesthetic.com'
-VER = __import__('time').strftime('%y%m%d%H%M')
-REVIEWS = json.loads((ROOT / 'src' / 'reviews.json').read_text(encoding='utf-8'))
+CONTENT = ROOT / 'content'
+
+
+def load(name):
+    return json.loads((CONTENT / name).read_text(encoding='utf-8'))
+
+
+def esc(v):
+    return html.escape(str(v or '').strip())
+
+
+def para(v):
+    return esc(v).replace('\r', '').replace('\n', '<br>')
+
+
+INFO = load('site.json')
+NOTICE = load('notice.json')
+RV = load('reviews.json')
+REVIEWS = RV['reviews']
+DIRECTOR = load('director.json')
+
+DAYS = ['월', '화', '수', '목', '금', '토', '일']
+DAYS_EN = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+OPEN_IDX = sorted({DAYS.index(d) for d in INFO.get('open_days', []) if d in DAYS})
+
+
+def day_range(long=True):
+    groups = []
+    for i in OPEN_IDX:
+        if groups and i == groups[-1][-1] + 1:
+            groups[-1].append(i)
+        else:
+            groups.append([i])
+    suf, dash = ('요일', ' – ') if long else ('', '–')
+    parts = [f'{DAYS[g[0]]}{suf}{dash}{DAYS[g[-1]]}{suf}' if len(g) > 2 else ', '.join(DAYS[i] + suf for i in g) for g in groups]
+    return ', '.join(parts)
+
+
+T_OPEN, T_CLOSE = esc(INFO.get('open_time')), esc(INFO.get('close_time'))
+HOURS = f'{day_range()} {T_OPEN} – {T_CLOSE}'
+HOURS_SHORT = f'{day_range(False)} {T_OPEN}–{T_CLOSE}'
+CLOSED = esc(INFO.get('closed_note'))
+ADDR = INFO.get('address', '').strip()
+PHONE_NO = INFO.get('phone', '').strip()
+
+
+def js_str(v):
+    return "'" + str(v).replace('\\', '\\\\').replace("'", "\\'") + "'"
+
+
+def sync_js_config():
+    f = ROOT / 'assets' / 'js' / 'site.js'
+    js = f.read_text(encoding='utf-8')
+    vals = {
+        'phone': PHONE_NO,
+        'kakaoUrl': INFO.get('kakao_url', '').strip(),
+        'address': ADDR,
+        'geoAddress': re.sub(r'\s+\S*호$', '', ADDR),
+    }
+    for k, v in vals.items():
+        js = re.sub(rf"(\n  {k}: )'(?:[^'\\]|\\.)*'", lambda m: m.group(1) + js_str(v), js, count=1)
+    f.write_text(js, encoding='utf-8')
+
+
+sync_js_config()
+
+
+def _ver():
+    h = hashlib.sha1()
+    files = [ROOT / 'src' / 'build.py', ROOT / 'src' / 'input.css', ROOT / 'tailwind.config.js', ROOT / 'assets' / 'js' / 'site.js']
+    files += sorted(CONTENT.rglob('*.json'))
+    for f in files:
+        h.update(f.read_bytes())
+    return h.hexdigest()[:10]
+
+
+VER = _ver()
 
 ALT = {
     'consult.webp': '대표원장이 상담실에서 고객과 마주 앉아 상담하는 모습',
@@ -145,19 +222,19 @@ LD_BIZ = json.dumps({
     'url': SITE + '/',
     'image': SITE + '/assets/og.jpg',
     'logo': SITE + '/assets/logo.webp',
-    'telephone': '+82-55-903-3002',
+    'telephone': '+82-' + PHONE_NO.lstrip('0'),
     'address': {
         '@type': 'PostalAddress',
-        'streetAddress': '율하숲길 21 303호',
-        'addressLocality': '김해시',
+        'streetAddress': ' '.join(ADDR.split()[2:]),
+        'addressLocality': (ADDR.split()[1:2] or [''])[0],
         'addressRegion': '경상남도',
         'addressCountry': 'KR',
     },
     'openingHoursSpecification': [{
         '@type': 'OpeningHoursSpecification',
-        'dayOfWeek': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-        'opens': '10:00',
-        'closes': '21:00',
+        'dayOfWeek': [DAYS_EN[i] for i in OPEN_IDX],
+        'opens': INFO.get('open_time', ''),
+        'closes': INFO.get('close_time', ''),
     }],
     'hasMap': 'https://map.naver.com/p/entry/place/2088530746',
     'sameAs': ['https://map.naver.com/p/entry/place/2088530746'],
@@ -341,27 +418,47 @@ def eq_sec(head=True):
 
 
 def review_title(body):
-    t = re.sub(r'<br\s*/?>', '\n', body)
-    t = re.sub(r'<[^>]+>', '', t).strip()
+    t = str(body).strip()
     first = re.split(r'(?<=[.!?~])\s|\n', t)[0].strip()
     first = re.sub(r'[\s~.!]+$', '', first)
     return first if len(first) <= 34 else first[:32].rstrip() + '…'
 
 
 def review_card(r, extra=''):
-    kw = ''.join(f'<span class="text-[12px] py-1 px-2.5 rounded-full bg-mist text-ink">{k}</span>' for k in r['kw'])
+    kw = ''.join(f'<span class="text-[12px] py-1 px-2.5 rounded-full bg-mist text-ink">{esc(k)}</span>' for k in r.get('kw') or [])
     return f'''<article class="group flex flex-col rounded-xl border border-line bg-white overflow-hidden {extra}" data-rv data-reveal>
         <div class="flex-1 flex flex-col p-6">
-          <h3 class="text-[17px] font-semibold tracking-[-.02em] leading-[1.45] line-clamp-2">{review_title(r['body'])}</h3>
-          <p class="mt-3 text-[14px] text-sub leading-[1.75] line-clamp-4 group-[.open]:line-clamp-none" data-rv-body>{r['body']}</p>
+          <h3 class="text-[17px] font-semibold tracking-[-.02em] leading-[1.45] line-clamp-2">{esc(review_title(r['body']))}</h3>
+          <p class="mt-3 text-[14px] text-sub leading-[1.75] line-clamp-4 group-[.open]:line-clamp-none" data-rv-body>{para(r['body'])}</p>
           <button class="self-start mt-2 text-[13px] font-medium text-bronze min-h-8" type="button" hidden data-rv-more>더보기</button>
           <div class="mt-auto pt-5 flex flex-wrap gap-1.5">{kw}</div>
         </div>
-        <div class="flex justify-between items-center gap-3 px-6 py-3.5 bg-mist text-[13px] text-sub"><span class="font-medium text-text">{r['who']}</span><span>{r['when']}</span></div>
+        <div class="flex justify-between items-center gap-3 px-6 py-3.5 bg-mist text-[13px] text-sub"><span class="font-medium text-text">{esc(r['who'])}</span><span>{esc(r['when'])}</span></div>
       </article>'''
 
 
 NAVER = 'https://m.place.naver.com/place/2088530746/review/visitor'
+
+
+def safe_url(u):
+    u = str(u or '').strip()
+    return html.escape(u) if re.match(r'^(https?://|[a-z0-9-]+\.html(#[\w-]*)?$|#)', u) else ''
+
+
+def notice_bar():
+    if not NOTICE.get('show') or not str(NOTICE.get('text') or '').strip():
+        return ''
+    url = safe_url(NOTICE.get('link_url'))
+    ext = ' target="_blank" rel="noopener"' if url.startswith('http') else ''
+    link = f'<a class="{MORE} self-start sm:self-auto flex-none text-champagne" href="{url}"{ext}>{esc(NOTICE.get("link_label")) or "자세히 보기"} {ARROW}</a>' if url else ''
+    return f'''<aside class="bg-espresso text-linen" aria-label="공지">
+  <div class="{WRAP} flex flex-col sm:flex-row sm:items-center gap-x-8 gap-y-2 py-6">
+    <p class="flex-none font-mark text-[12px] tracking-[.3em] text-champagne">NOTICE</p>
+    <p class="flex-1 text-[15px] leading-[1.75]">{para(NOTICE.get('text'))}</p>
+    {link}
+  </div>
+</aside>
+'''
 
 
 MAP_Q = '%EA%B2%BD%EB%82%A8%20%EA%B9%80%ED%95%B4%EC%8B%9C%20%EC%9C%A8%ED%95%98%EC%88%B2%EA%B8%B8%2021'
@@ -371,9 +468,9 @@ LOC_BTN = 'inline-flex items-center gap-2 h-11 px-5 rounded-full border border-l
 def location_sec(sid='clinic', title_tag='h2'):
     rows = [
         ('주소', '<span class="js-addr"></span>'),
-        ('영업시간', '월요일 – 토요일 10:00 – 21:00'),
-        ('휴무', '일요일 정기휴무'),
-        ('주차', '건물 지하주차장 이용'),
+        ('영업시간', HOURS),
+        ('휴무', CLOSED),
+        ('주차', esc(INFO.get('parking'))),
         ('전화', '<a class="js-tel js-tel-text underline underline-offset-4 decoration-line" href="#"></a>'),
         ('상담', '<a class="js-kakao underline underline-offset-4 decoration-line" href="#">카카오톡 상담</a>'),
     ]
@@ -436,7 +533,7 @@ HOME_FIND = [
 ]
 
 home = f'''{hero_slider()}
-
+{notice_bar()}
 <section class="grid lg:grid-cols-2">
   <div class="bg-beige flex flex-col items-center justify-center text-center px-gutter py-[clamp(80px,9vw,140px)] lg:min-h-[640px]" data-reveal>
     <h2 class="{DISP} text-[clamp(48px,5.4vw,80px)] text-ink">About Us</h2>
@@ -467,7 +564,7 @@ home = f'''{hero_slider()}
       <h2 id="rvT" class="{DISP} text-[clamp(44px,5vw,72px)] text-ink">Review</h2>
       <p class="mt-4 text-[clamp(16px,1vw+10px,19px)] text-sub">네이버 플레이스에 고객님들이 직접 남겨주신 후기입니다.</p>
     </div>
-    <div class="flex justify-between items-end gap-4 mb-5 text-[14px] text-sub"><p>Total <b class="text-bronze tabular-nums" data-count>133</b>건</p><a class="inline-flex items-center gap-1.5 hover:text-text" href="{NAVER}" target="_blank" rel="noopener">네이버에서 보기 {ARROW}</a></div>
+    <div class="flex justify-between items-end gap-4 mb-5 text-[14px] text-sub"><p>Total <b class="text-bronze tabular-nums" data-count>{int(RV.get('total') or len(REVIEWS))}</b>건</p><a class="inline-flex items-center gap-1.5 hover:text-text" href="{NAVER}" target="_blank" rel="noopener">네이버에서 보기 {ARROW}</a></div>
     <div class="grid grid-flow-col auto-cols-[82%] gap-4 overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mx-gutter px-gutter scroll-px-gutter md:mx-0 md:px-0 md:grid-flow-row md:auto-cols-auto md:grid-cols-2 xl:grid-cols-4 md:overflow-visible">
       {''.join(review_card(r, 'snap-start') for r in REVIEWS[:4])}
     </div>
@@ -494,21 +591,9 @@ VALS = [
     ('해부학에 근거합니다', '한방피부미용학 석사, 국제 CIDESCO 자격을 바탕으로 근육과 근막의 구조를 따라 관리하는 조막얼굴메소드®를 개발했습니다.'),
     ('시술 없이 아름답게', '무언가를 더하기보다 본래의 균형을 회복하는 방식으로, 건강하고 자연스럽게 나이 드는 웰에이징을 지향합니다.'),
 ]
-CV_EDU = ['대구한의대학교 대학원 한방피부미용학 석사', '마산대학교 뷰티케어학과 학사', '마산대학교 뷰티케어학과 겸임교수', '아르쎄 에스테틱 대표 · 트로이아르케 김해점 원장']
-CV_CAREER = ['에스테틱 업계 26년 · 누적 관리 고객 5만 명 이상', '전) 스파현 대표원장, 윤곽전문에스테틱 (창원·김해·장유)', '2022–2025 경남기능경기대회 채점감독', '조막얼굴메소드® 개발']
-CV_CERT = [
-    '국제 시데스코(CIDESCO) 자격증',
-    '영국 치체스터 대학교(University of Chichester) 단기 연수 수료',
-    '상해대학교 학부학 실습 수료',
-    'Prenatal &amp; Postpartum Care (산전·산후 회복관리 과정) 국제 디플로마',
-    '브레인 리웨이브 프로그램 수료 (국제 뉴로아로마콜로지 연구소 / 연 80시간 과정)',
-    'LaStone Therapy (핫&amp;콜드 스톤 마사지) 수료',
-    'Power Tree SPA Treatment 과정 수료 (Nouvelle Esthetic Academy)',
-    '국제 트리콜로지스트 자격 (KCT / International Trichologists Federation)',
-    ('World Atopy Association', ['아토피 상담사 (Atopy Counselor)', '아토피 디톡스 코디네이터 (Detox Coordinator)']),
-    ('대한 자격기관 소아디톡스 전문가', ['리커버리 스트레칭 지도자', '바디케어 전문가', '발모관리 상담지도자']),
-    '약석약회 발건강 강사 자격',
-]
+CV_EDU = [esc(x) for x in DIRECTOR['education']]
+CV_CAREER = [esc(x) for x in DIRECTOR['career']]
+CV_CERT = [(esc(c['name']), [esc(x) for x in c['sub']]) if c.get('sub') else esc(c['name']) for c in DIRECTOR['certificates']]
 CV_UL = 'grid gap-2 text-[15px] text-sub'
 
 
@@ -618,7 +703,7 @@ brand = f"""<section id="about" class="relative isolate overflow-hidden bg-espre
 """
 page('brand.html', '브랜드 소개 | 아르쎄에스테틱', '얼굴을 더하지 않고 흩어진 균형을 바로잡는 김해 장유 윤곽 전문 에스테틱, 아르쎄. 대표원장 조외현 소개와 공간.', 'brand', brand)
 
-STATS = [('26', 'YEARS', '에스테틱 업계 경력'), ('50,000+', 'CLIENTS', '누적 관리 고객'), ('CIDESCO', 'LICENSE', '국제 시데스코 자격')]
+STATS = [(esc(x['number']), esc(x['en']), esc(x['label'])) for x in DIRECTOR['stats']]
 CV_BLOCKS = [('EDUCATION', '학력 · 직위', CV_EDU), ('CAREER', '경력', CV_CAREER), ('LICENSE', '자격 · 연수', CV_CERT)]
 
 
@@ -721,6 +806,8 @@ CHECK = '<svg class="w-4 h-4 mt-1 flex-none text-bronze" viewBox="0 0 16 16" fil
 
 def program(fn, img, pos, en, title, desc, intro, recs, steps, devices, note, care):
     disp, oimg, opos = PROGRAM_EXTRA[fn]
+    src = img.lstrip('/') if img.startswith('/') else 'assets/' + img
+    alt = ALT.get(src.rsplit('/', 1)[-1]) or f'{title} 이미지'
     tabs = ''.join(
         f'<a class="inline-flex items-center h-10 px-5 rounded-full text-[14px] border transition-colors duration-200 {"bg-ink text-ivory border-ink" if h == fn else "bg-ivory border-line text-sub hover:border-ink hover:text-text"}" href="{h}"{" aria-current=page" if h == fn else ""}>{t}</a>'
         for h, t in PROGRAM_TABS)
@@ -751,7 +838,7 @@ def program(fn, img, pos, en, title, desc, intro, recs, steps, devices, note, ca
 </section>''' if devices else ''
     notep = f'<p class="mt-5 text-[13px] text-sub leading-[1.7] text-center">{note}</p>' if note else ''
     body = f'''<section id="top" class="relative isolate flex items-center justify-center text-center min-h-[min(70svh,620px)] overflow-hidden bg-ink text-white before:content-[''] before:absolute before:inset-0 before:-z-[1] before:bg-[rgba(46,38,33,.45)]">
-  <div class="absolute inset-0 -z-[2]" aria-hidden="true" data-par><img class="w-full h-full object-cover will-change-transform" src="assets/{img}" alt="{ALT.get(img, "")}" style="object-position:{pos}"></div>
+  <div class="absolute inset-0 -z-[2]" aria-hidden="true" data-par><img class="w-full h-full object-cover will-change-transform" src="{src}" alt="{alt}" style="object-position:{pos}"></div>
   <div class="{WRAP} pt-hh">
     <p class="{DISP} text-[clamp(44px,6vw,88px)]">{disp}</p>
     <h1 class="mt-3 text-[clamp(18px,1.4vw+10px,24px)] font-semibold tracking-[-.02em]">{title}</h1>
@@ -762,7 +849,7 @@ def program(fn, img, pos, en, title, desc, intro, recs, steps, devices, note, ca
 <nav class="flex flex-wrap justify-center gap-2 px-gutter pt-10" aria-label="관리 프로그램">{tabs}</nav>
 <section class="{SEC}">
   <div class="{WRAP} grid gap-10 items-center lg:grid-cols-2 lg:gap-20">
-    <figure class="aspect-[4/5] max-h-[620px] w-full overflow-hidden rounded-2xl bg-beige" data-reveal data-par><img class="w-full h-full object-cover" src="assets/{img}" alt="{ALT.get(img, "")}" loading="lazy" style="object-position:{pos}"></figure>
+    <figure class="aspect-[4/5] max-h-[620px] w-full overflow-hidden rounded-2xl bg-beige" data-reveal data-par><img class="w-full h-full object-cover" src="{src}" alt="{alt}" loading="lazy" style="object-position:{pos}"></figure>
     <div data-reveal>
       <h2 class="text-[clamp(26px,2.6vw,38px)] font-semibold tracking-[-.03em] text-bronze">{title}</h2>
       <p class="mt-6 font-display text-[48px] leading-[.5] text-champagne" aria-hidden="true">“</p>
@@ -797,40 +884,25 @@ def program(fn, img, pos, en, title, desc, intro, recs, steps, devices, note, ca
   </div>
 </section>
 '''
-    page(fn, f'{title} | 아르쎄에스테틱', desc, 'program', body, 'assets/' + img)
+    page(fn, f'{title} | 아르쎄에스테틱', desc, 'program', body, src)
 
 
-program('program-face.html', 'stock-face.webp', '35% 40%', 'FACE CONTOUR CARE', '페이스 윤곽 케어',
-        '조막얼굴메소드®로 붓기와 비대칭, 턱선을 정돈하는 아르쎄의 시그니처 관리입니다.',
-        ['얼굴이 커 보이는 원인은 골격만이 아닙니다. 굳은 저작근, 정체된 순환, 좌우 근육의 불균형이 윤곽을 흐트러뜨립니다.',
-         '페이스 윤곽 케어는 조막얼굴메소드®를 바탕으로 원인을 진단하고, 근육과 근막의 균형을 바로잡아 얼굴 본래의 라인을 정돈합니다.'],
-        ['사진 속 얼굴이 커 보여 고민인 분', '아침 붓기가 오래 지속되는 분', '좌우 비대칭, 각진 턱선이 신경 쓰이는 분', '웨딩·촬영 등 중요한 일정을 앞둔 분'],
-        [('진단', '정면·측면 비율과 좌우 균형, 근육의 긴장도를 분석합니다.'), ('이완', '저작근과 광대 주변, 목 근막의 긴장을 손기술로 풉니다.'), ('정돈', '턱선과 얼굴 외곽 라인을 해부학적 구조에 따라 정돈합니다.'), ('유지', '순환 관리와 홈케어 가이드로 정돈된 라인을 이어갑니다.')],
-        [('써마웨이브™', 'thermawave'), ('LPG® 알리안스', 'lpg')], '관리 결과는 개인의 얼굴 구조와 생활 습관에 따라 다를 수 있습니다.', '페이스 윤곽 케어')
-
-program('program-aging.html', 'stock-aging.webp', '65% 40%', 'NATURAL ANTI-AGING CARE', '안티에이징 케어',
-        '시술에 의존하지 않고, 피부와 근막의 탄력을 단계적으로 회복하는 웰에이징 관리입니다.',
-        ['나이가 들며 생기는 처짐은 피부 표면만의 문제가 아니라, 근막의 탄력과 순환이 함께 떨어지면서 나타납니다.',
-         '안티에이징 케어는 처짐의 방향과 피부 상태를 진단한 뒤, 탄력 중심의 손기술과 장비를 더해 건강하고 자연스럽게 나이 드는 피부를 만듭니다.'],
-        ['볼살과 턱선의 처짐이 신경 쓰이기 시작한 분', '반복된 시술로 피부가 예민해진 분', '자연스러운 변화를 원하는 분', '꾸준한 관리 루틴이 필요한 분'],
-        [('피부 진단', '피부 결, 탄력, 처짐의 방향을 확인합니다.'), ('탄력 케어', '처짐 방향을 고려한 손기술로 근막과 피부의 탄력을 끌어올립니다.'), ('장비 케어', '필요에 따라 열감 장비로 관리의 깊이를 더합니다.'), ('홈케어', '관리 효과가 이어지도록 생활 습관과 홈케어를 안내합니다.')],
-        [('써마웨이브™', 'thermawave'), ('LPG® 알리안스', 'lpg')], '', '안티에이징 케어')
-
-program('program-body.html', 'stock-body.webp', '50% 60%', 'BODY BALANCE CARE', '바디 밸런스 케어',
-        '목·어깨·승모근부터 바디 라인까지, 체형의 균형과 순환을 함께 다루는 관리입니다.',
-        ['얼굴 라인은 목과 어깨에서 시작됩니다. 뭉친 승모근과 굽은 자세는 순환을 막아 얼굴 붓기와 바디 실루엣에까지 영향을 줍니다.',
-         '바디 밸런스 케어는 체형의 불균형을 진단하고, 손기술과 정품 장비를 함께 사용해 뭉친 조직을 풀고 순환을 정돈합니다.'],
-        ['목·어깨·승모근이 늘 뭉쳐 있는 분', '오래 앉아서 일하는 분', '몸의 좌우 균형이 틀어진 느낌이 드는 분', '셀룰라이트와 붓기가 고민인 분'],
-        [('체형 진단', '자세와 좌우 균형, 뭉침 부위를 확인합니다.'), ('이완', '목·어깨·등의 긴장을 손기술로 풉니다.'), ('장비 케어', 'LPG®·자이오닉으로 순환과 바디 라인을 관리합니다.'), ('홈케어', '스트레칭과 생활 습관 가이드를 안내합니다.')],
-        [('LPG® 알리안스', 'lpg'), ('자이오닉', 'zionic')], '', '바디 밸런스 케어')
-
-program('program-mom.html', 'lounge.webp', '40% 60%', 'PRENATAL &amp; POSTPARTUM CARE', '산전·산후 케어',
-        '국제 산전·산후 회복관리 디플로마를 수료한 대표원장이 시기와 컨디션에 맞춰 진행합니다.',
-        ['임신과 출산 시기의 몸은 매주 달라집니다. 같은 관리라도 시기와 컨디션에 따라 강도와 방식이 달라져야 합니다.',
-         '산전·산후 케어는 Prenatal &amp; Postpartum Care 국제 디플로마를 수료한 대표원장이 시기별 상태를 확인하며, 붓기와 뭉침을 부드럽게 관리하고 출산 후 얼굴과 바디의 균형 회복을 돕습니다.'],
-        ['임신 중 붓기와 뭉침으로 불편한 분', '출산 후 컨디션 회복이 필요한 분', '출산 후 달라진 얼굴·바디 라인이 고민인 분'],
-        [('상담', '임신 주수, 출산 시기, 현재 컨디션을 확인합니다.'), ('순환 케어', '부드러운 손기술로 붓기와 뭉침을 관리합니다.'), ('균형 회복', '출산 후 얼굴과 바디의 균형 회복을 돕습니다.'), ('생활 가이드', '시기에 맞는 홈케어와 생활 습관을 안내합니다.')],
-        [], '임신 중 관리는 주수와 건강 상태를 상담으로 확인한 뒤 진행하며, 필요한 경우 담당 의료진과 먼저 상의해 주세요.', '산전·산후 케어')
+PROGRAM_PAGES = [
+    ('program-face.html', 'face', 'FACE CONTOUR CARE', '페이스 윤곽 케어'),
+    ('program-aging.html', 'aging', 'NATURAL ANTI-AGING CARE', '안티에이징 케어'),
+    ('program-body.html', 'body', 'BODY BALANCE CARE', '바디 밸런스 케어'),
+    ('program-mom.html', 'mom', 'PRENATAL &amp; POSTPARTUM CARE', '산전·산후 케어'),
+]
+for fn, key, en, title in PROGRAM_PAGES:
+    d = load(f'programs/{key}.json')
+    img = d.get('image') or '/assets/corridor.webp'
+    program(fn, img, '50% 50%' if '/uploads/' in img else d.get('image_pos') or '50% 50%', en, title,
+            esc(d.get('summary')),
+            [para(x) for x in d.get('intro') or []],
+            [esc(x) for x in d.get('recommend') or []],
+            [(esc(x.get('title')), esc(x.get('text'))) for x in d.get('steps') or []],
+            [(DEVICES[k][2], k) for k in d.get('devices') or [] if k in DEVICES],
+            esc(d.get('note')), title)
 
 EQ_ORDER = [('lpg', '붓기와 뭉침이 잦고 바디 라인이 고민인 분'), ('thermawave', '탄력 저하와 처짐이 고민인 분'), ('zionic', '셀룰라이트, 붓기, 처진 바디 라인이 고민인 분')]
 
@@ -891,7 +963,7 @@ review = phero('lounge-masks.webp', 'REVIEW', '고객후기', '네이버 플레�
       <h2 id="rvT" class="text-[clamp(28px,2.8vw,40px)] font-semibold tracking-[-.03em]">방문자 리뷰</h2>
       <p class="mt-3 text-[clamp(15px,.6vw+12px,18px)] text-sub">네이버 플레이스에 고객님들이 직접 남겨주신 후기입니다.</p>
     </div>
-    <div class="flex justify-between items-end gap-4 mb-5 text-[14px] text-sub"><p>Total <b class="text-bronze tabular-nums" data-count>133</b>건</p><a class="inline-flex items-center gap-1.5 hover:text-text" href="{NAVER}" target="_blank" rel="noopener">네이버에서 보기 {ARROW}</a></div>
+    <div class="flex justify-between items-end gap-4 mb-5 text-[14px] text-sub"><p>Total <b class="text-bronze tabular-nums" data-count>{int(RV.get('total') or len(REVIEWS))}</b>건</p><a class="inline-flex items-center gap-1.5 hover:text-text" href="{NAVER}" target="_blank" rel="noopener">네이버에서 보기 {ARROW}</a></div>
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 {chr(10).join(review_card(r) for r in REVIEWS)}
     </div>
@@ -911,7 +983,7 @@ F_LABEL = 'block text-[14px] font-medium mb-2'
 F_INPUT = f'w-full h-16 border-0 border-b-[1.5px] border-line p-0 text-[22px] bg-transparent rounded-none transition-colors duration-200 {EASE} placeholder:text-mute focus:outline-none focus:border-bronze group-[.err]:border-error'
 F_MSG = 'hidden mt-2 text-[13px] text-error group-[.err]:block'
 
-contact = phero('entrance.webp', 'CONTACT &amp; LOCATION', '상담·오시는 길', '상담은 대표원장이 직접 진행합니다. 편하신 방법으로 문의해 주세요.', [('상담·오시는 길', None)], '50% 45%') + f'''
+contact = phero('entrance.webp', 'CONTACT &amp; LOCATION', '상담·오시는 길', '상담은 대표원장이 직접 진행합니다. 편하신 방법으로 문의해 주세요.', [('상담·오시는 길', None)], '50% 45%') + notice_bar() + f'''
 <section id="reserve" class="py-[clamp(120px,14vw,200px)]" aria-labelledby="resvT">
   <div class="group/resv {WRAP} grid gap-14 lg:grid-cols-[6fr_5fr] lg:gap-24" id="resvBox">
     <div>
@@ -931,14 +1003,14 @@ contact = phero('entrance.webp', 'CONTACT &amp; LOCATION', '상담·오시는 �
         {kakao_btn(extra='w-full !text-ivory')}
         <a class="{btn_cls('line', extra='w-full')} js-tel" href="#">{PHONE}전화 <span class="js-tel-text"></span></a>
       </div>
-      <p class="mt-6 text-[13px] leading-[1.6] text-sub">월요일 – 토요일 10:00 – 21:00 · 일요일 정기휴무</p>
+      <p class="mt-6 text-[13px] leading-[1.6] text-sub">{HOURS} · {CLOSED}</p>
     </div>
     </div>
   </div>
 </section>
 {location_sec()}
 '''
-page('contact.html', '상담·오시는 길 | 아르쎄에스테틱', '경남 김해시 율하숲길 21 303호. 월–토 10:00–21:00, 일요일 정기휴무. 아르쎄에스테틱 상담 문의.', 'contact', contact, 'assets/entrance.webp')
+page('contact.html', '상담·오시는 길 | 아르쎄에스테틱', f'{esc(ADDR)}. {HOURS_SHORT}, {CLOSED}. 아르쎄에스테틱 상담 문의.', 'contact', contact, 'assets/entrance.webp')
 
 P_H = f'{SERIF} text-[clamp(20px,1.6vw,24px)] text-ink mt-14 mb-4'
 P_T = 'w-full text-[15px] border-t border-line [&_th]:text-left [&_th]:font-medium [&_th]:py-3 [&_th]:pr-4 [&_th]:align-top [&_th]:w-[34%] [&_td]:py-3 [&_td]:text-sub [&_tr]:border-b [&_tr]:border-line'

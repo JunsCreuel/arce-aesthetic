@@ -1,0 +1,84 @@
+{
+  "stats": [
+    {
+      "number": "26",
+      "en": "YEARS",
+      "label": "에스테틱 업계 경력"
+    },
+    {
+      "number": "50,000+",
+      "en": "CLIENTS",
+      "label": "누적 관리 고객"
+    },
+    {
+      "number": "CIDESCO",
+      "en": "LICENSE",
+      "label": "국제 시데스코 자격"
+    }
+  ],
+  "education": [
+    "대구한의대학교 대학원 한방피부미용학 석사",
+    "마산대학교 뷰티케어학과 학사",
+    "마산대학교 뷰티케어학과 겸임교수",
+    "아르쎄 에스테틱 대표 · 트로이아르케 김해점 원장"
+  ],
+  "career": [
+    "에스테틱 업계 26년 · 누적 관리 고객 5만 명 이상",
+    "전) 스파현 대표원장, 윤곽전문에스테틱 (창원·김해·장유)",
+    "2022–2025 경남기능경기대회 채점감독",
+    "조막얼굴메소드® 개발"
+  ],
+  "certificates": [
+    {
+      "name": "국제 시데스코(CIDESCO) 자격증",
+      "sub": []
+    },
+    {
+      "name": "영국 치체스터 대학교(University of Chichester) 단기 연수 수료",
+      "sub": []
+    },
+    {
+      "name": "상해대학교 학부학 실습 수료",
+      "sub": []
+    },
+    {
+      "name": "Prenatal & Postpartum Care (산전·산후 회복관리 과정) 국제 디플로마",
+      "sub": []
+    },
+    {
+      "name": "브레인 리웨이브 프로그램 수료 (국제 뉴로아로마콜로지 연구소 / 연 80시간 과정)",
+      "sub": []
+    },
+    {
+      "name": "LaStone Therapy (핫&콜드 스톤 마사지) 수료",
+      "sub": []
+    },
+    {
+      "name": "Power Tree SPA Treatment 과정 수료 (Nouvelle Esthetic Academy)",
+      "sub": []
+    },
+    {
+      "name": "국제 트리콜로지스트 자격 (KCT / International Trichologists Federation)",
+      "sub": []
+    },
+    {
+      "name": "World Atopy Association",
+      "sub": [
+        "아토피 상담사 (Atopy Counselor)",
+        "아토피 디톡스 코디네이터 (Detox Coordinator)"
+      ]
+    },
+    {
+      "name": "대한 자격기관 소아디톡스 전문가",
+      "sub": [
+        "리커버리 스트레칭 지도자",
+        "바디케어 전문가",
+        "발모관리 상담지도자"
+      ]
+    },
+    {
+      "name": "약석약회 발건강 강사 자격",
+      "sub": []
+    }
+  ]
+}

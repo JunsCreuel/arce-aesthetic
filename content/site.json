@@ -1,0 +1,17 @@
+{
+  "phone": "055-903-3002",
+  "kakao_url": "https://pf.kakao.com/_xeaxfFC",
+  "address": "경남 김해시 율하숲길 21 303호",
+  "open_days": [
+    "월",
+    "화",
+    "수",
+    "목",
+    "금",
+    "토"
+  ],
+  "open_time": "10:00",
+  "close_time": "21:00",
+  "closed_note": "일요일 정기휴무",
+  "parking": "건물 지하주차장 이용"
+}
