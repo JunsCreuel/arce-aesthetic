@@ -248,6 +248,8 @@ def page(fn, title, desc, cur, body, og='assets/corridor.webp'):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-site-verification" content="jT4awluJvhK9hwIKIRHATK8XsqYFDR0WNam8ihmLjGc">
+<meta name="naver-site-verification" content="4ccb462dd44f5cb254b0453139d803a3f2f9b44e">
 <script>if('scrollRestoration' in history)history.scrollRestoration='manual'</script>
 <title>{title}</title>
 <meta name="description" content="{desc}">
