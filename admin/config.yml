@@ -2,8 +2,8 @@ backend:
   name: github
   repo: JunsCreuel/arce-aesthetic
   branch: main
-  auth_type: additions
-  base_url: https://cms.arceaesthetic.com
+  api_root: https://arceaesthetic.com/admin/api/gh
+  include_credentials: true
   commit_messages:
     create: '관리자 페이지: {{collection}} "{{slug}}" 추가'
     update: '관리자 페이지: {{collection}} "{{slug}}" 수정'
@@ -12,6 +12,7 @@ backend:
     deleteMedia: '관리자 페이지: 사진 "{{path}}" 삭제'
 
 site_url: https://arceaesthetic.com
+logout_redirect_url: /admin/?signed_out=1
 display_url: https://arceaesthetic.com
 
 media_folder: /assets/uploads

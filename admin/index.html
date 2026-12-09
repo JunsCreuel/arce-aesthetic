@@ -6,8 +6,123 @@
 <meta name="robots" content="noindex, nofollow">
 <title>아르쎄 관리자</title>
 <link rel="icon" href="/assets/favicon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root { --bg: #F7F2EA; --ink: #342920; --sub: #7A6C60; --line: #E2D6C4; --warn: #A33B2B; }
+  [hidden] { display: none !important; }
+  body { margin: 0; }
+  #gate { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; background: var(--bg); color: var(--ink); font: 15px/1.6 'Pretendard Variable', Pretendard, system-ui, sans-serif; box-sizing: border-box; }
+  #gate * { box-sizing: border-box; }
+  .box { width: 100%; max-width: 360px; }
+  .box img { display: block; height: 56px; margin: 0 auto 12px; }
+  .box h1 { margin: 0 0 28px; text-align: center; font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
+  .box label { display: block; margin-top: 14px; font-size: 14px; color: var(--sub); }
+  .box input { display: block; width: 100%; height: 48px; margin-top: 6px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; font-size: 16px; }
+  .box input:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .box button { width: 100%; height: 50px; margin-top: 24px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  .box button:disabled { opacity: .6; cursor: default; }
+  .box .msg { min-height: 1.6em; margin: 12px 0 0; font-size: 14px; color: var(--warn); text-align: center; }
+  .home { margin-top: 28px; text-align: center; font-size: 14px; }
+  .home a { color: var(--sub); }
+  #fail { position: fixed; inset: 0; z-index: 2147483001; display: grid; place-items: center; padding: 24px 16px; background: var(--bg); color: var(--ink); font: 15px/1.6 'Pretendard Variable', Pretendard, system-ui, sans-serif; text-align: center; }
+  #fail p { margin: 0 0 20px; }
+  #fail button { height: 46px; padding: 0 22px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  #dock { position: fixed; left: 12px; bottom: 12px; z-index: 2147483000; display: flex; gap: 6px; font: 13px/1 'Pretendard Variable', Pretendard, system-ui, sans-serif; }
+  @media (max-width: 768px) { #dock { left: auto; right: 12px; bottom: 72px; } }
+  #dock a { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 999px; background: #342920; color: #fff; text-decoration: none; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+</style>
 </head>
 <body>
-<script src="https://unpkg.com/@sveltia/cms@5/dist/sveltia-cms.js"></script>
+<main id="gate" hidden>
+  <div class="box">
+    <form id="login" novalidate>
+      <img src="/assets/logo.webp" alt="아르쎄에스테틱">
+      <h1>관리자 로그인</h1>
+      <label>아이디<input name="id" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
+      <label>비밀번호<input name="password" type="password" autocomplete="current-password" required></label>
+      <button type="submit">로그인</button>
+      <p class="msg" role="alert"></p>
+    </form>
+    <p class="home"><a href="/">홈페이지로 돌아가기</a></p>
+  </div>
+</main>
+<div id="fail" hidden role="alert"><div><p>내용을 불러오지 못했습니다.<br>잠시 후 다시 시도해 주세요.</p><button type="button" onclick="location.reload()">다시 시도</button></div></div>
+<nav id="dock" hidden aria-label="관리 메뉴"><a href="/admin/comments.html">댓글 관리</a></nav>
+<script>
+(async () => {
+  const KEY = 'sveltia-cms.user';
+  const TOKEN = 'session';
+  const q = new URLSearchParams(location.search);
+  const next = q.get('next') === 'comments' ? '/admin/comments.html' : '';
+  const gate = document.getElementById('gate');
+  const form = document.getElementById('login');
+  const msg = form.querySelector('.msg');
+  const btn = form.querySelector('button');
+  const store = {
+    get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } },
+    set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} },
+    clear() { try { localStorage.removeItem(KEY); } catch {} },
+  };
+
+  const start = () => {
+    if (next) { location.replace(next); return; }
+    const u = store.get();
+    if (!u || u.backendName !== 'github' || u.token !== TOKEN) store.set({ backendName: 'github', token: TOKEN });
+    if (location.search) history.replaceState(null, '', location.pathname + location.hash);
+    gate.hidden = true;
+    document.getElementById('dock').hidden = false;
+    const s = document.createElement('script');
+    s.src = 'https://unpkg.com/@sveltia/cms@5/dist/sveltia-cms.js';
+    document.body.append(s);
+    const watch = setInterval(async () => {
+      const cur = store.get();
+      if (!cur || cur.token) return;
+      clearInterval(watch);
+      let alive = false;
+      try { alive = (await fetch('/admin/api/me', { cache: 'no-store' })).ok; } catch {}
+      if (alive) document.getElementById('fail').hidden = false;
+      else location.replace('/admin/');
+    }, 1000);
+  };
+  const showGate = () => {
+    store.clear();
+    gate.hidden = false;
+    form.elements.id.focus();
+  };
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const id = form.elements.id.value.trim();
+    const password = form.elements.password.value;
+    if (!id || !password) { msg.textContent = '아이디와 비밀번호를 입력해 주세요.'; return; }
+    btn.disabled = true;
+    msg.textContent = '';
+    try {
+      const r = await fetch('/admin/api/login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ id, password }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.ok) { form.reset(); start(); return; }
+      msg.textContent = d.message || '로그인하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+    } catch {
+      msg.textContent = '연결이 원활하지 않습니다. 잠시 후 다시 시도해 주세요.';
+    }
+    btn.disabled = false;
+    form.elements.password.select();
+  });
+
+  if (q.has('signed_out')) {
+    try { await fetch('/admin/api/logout', { method: 'POST' }); } catch {}
+    history.replaceState(null, '', location.pathname);
+    showGate();
+    return;
+  }
+  let ok = false;
+  try { ok = (await fetch('/admin/api/me', { cache: 'no-store' })).ok; } catch {}
+  if (ok) start(); else showGate();
+})();
+</script>
 </body>
 </html>
