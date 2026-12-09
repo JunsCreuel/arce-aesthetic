@@ -8,6 +8,25 @@ SITE = 'https://arceaesthetic.com'
 VER = __import__('time').strftime('%y%m%d%H%M')
 REVIEWS = json.loads((ROOT / 'src' / 'reviews.json').read_text(encoding='utf-8'))
 
+ALT = {
+    'consult.webp': '대표원장이 상담실에서 고객과 마주 앉아 상담하는 모습',
+    'corridor.webp': '아르쎄에스테틱 대리석 복도와 안내 데스크',
+    'stock-drop.webp': '세럼 스포이트를 손바닥 위로 떨어뜨리는 모습',
+    'stock-serum.webp': '대리석 선반 위에 놓인 스킨케어 제품',
+    'entrance.webp': '아르쎄에스테틱 입구 유리문',
+    'interior-hero.webp': '아르쎄에스테틱 로고가 걸린 안내 데스크',
+    'hero-2.webp': '얼굴에 팩을 바르는 페이스 관리 모습',
+    'lounge.webp': '아르쎄에스테틱 라운지와 대기 공간',
+    'stock-aging.webp': '얼굴 피부를 정돈하며 관리받는 모습',
+    'stock-body.webp': '등을 관리받는 바디 관리 모습',
+    'stock-face.webp': '목과 얼굴 라인을 손으로 관리하는 모습',
+    'stock-hero3.webp': '쇄골과 목 라인을 관리받는 모습',
+    'method-2.webp': '대표원장이 장비로 어깨 라인을 관리하는 모습',
+    'method-3.webp': '대표원장이 장비로 목 라인을 관리하는 모습',
+    'lounge-masks.webp': '아르쎄에스테틱 라운지 수납장과 의자',
+    'logo.webp': '아르쎄에스테틱 로고',
+}
+
 WRAP = 'w-full max-w-site mx-auto px-gutter'
 SERIF = 'font-sans font-semibold tracking-[-.03em] leading-[1.38]'
 DISP = 'font-display font-normal leading-[1.05] tracking-[.01em]'
@@ -17,6 +36,7 @@ SUB_TEXT = 'text-sub text-[clamp(15px,.6vw+12px,18px)]'
 EASE = 'ease-soft'
 
 ARROW = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8 H13 M9 4 L13 8 L9 12"/></svg>'
+PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>'
 KAKAO = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.5c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 6l-1 3.6c-.1.3.3.6.6.4l4.2-2.8h1c5 0 9-3.1 9-7s-4-7.2-9-7.2z"/></svg>'
 
 BTN_BASE = f'inline-flex items-center justify-center gap-2.5 rounded-[2px] font-medium tracking-[.04em] transition-[background-color,color,transform] duration-150 {EASE} active:scale-[.97] [-webkit-tap-highlight-color:transparent] [&_svg]:w-5 [&_svg]:h-5 [&_svg]:flex-none'
@@ -89,7 +109,7 @@ def header(cur):
 </div>'''
 
 
-FOOTER = f'''<footer class="bg-paper text-ink pt-[72px] pb-[calc(120px+env(safe-area-inset-bottom,0px))] lg:pb-[72px] text-[13px]">
+FOOTER = f'''<footer class="bg-paper text-ink pt-[72px] pb-[calc(104px+env(safe-area-inset-bottom,0px))] xl:pb-[72px] text-[13px]">
   <div class="{WRAP}">
     <p class="mb-10 leading-[0]"><img class="block w-auto h-[clamp(120px,14vw,190px)]" src="assets/logo.webp" width="260" height="267" alt="ARCÉ" loading="lazy"></p>
     <dl class="flex flex-wrap gap-x-8 gap-y-2">
@@ -99,17 +119,22 @@ FOOTER = f'''<footer class="bg-paper text-ink pt-[72px] pb-[calc(120px+env(safe-
       <div class="flex gap-2"><dt class="font-medium">전화</dt><dd class="js-tel-text tabular-nums"></dd></div>
       <div class="flex gap-2"><dt class="font-medium">주소</dt><dd class="js-addr"></dd></div>
     </dl>
-    <p class="mt-8">© ARCÉ AESTHETIC</p>
+    <p class="mt-8"><a class="inline-flex items-center min-h-10 font-semibold underline underline-offset-4" href="privacy.html">개인정보처리방침</a></p>
+    <p class="mt-2">© ARCÉ AESTHETIC</p>
   </div>
 </footer>
-<aside id="quick" class="fixed right-0 z-40 bottom-[calc(16px+env(safe-area-inset-bottom,0px))] xl:bottom-auto xl:top-1/2 xl:-translate-y-1/2" aria-label="빠른 연락">
+<aside id="quick" class="fixed right-0 z-40 bottom-[calc(84px+env(safe-area-inset-bottom,0px))] xl:bottom-auto xl:top-1/2 xl:-translate-y-1/2" aria-label="빠른 연락">
   <div class="rounded-l-2xl bg-white/60 backdrop-blur-md shadow-[0_8px_30px_rgba(52,41,32,.12)] overflow-hidden">
-    <a class="flex items-center justify-center xl:justify-start gap-3 w-12 h-12 xl:w-auto xl:h-auto xl:px-5 xl:py-3.5 text-[13px] text-text transition-colors duration-200 hover:bg-white/70 js-kakao" href="#" aria-label="카카오톡 상담"><svg class="w-[22px] h-[22px] flex-none" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.5c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 6l-1 3.6c-.1.3.3.6.6.4l4.2-2.8h1c5 0 9-3.1 9-7s-4-7.2-9-7.2z"/></svg><span class="hidden xl:inline">카톡 상담</span></a>
-    <a class="flex items-center justify-center xl:justify-start gap-3 w-12 h-12 xl:w-auto xl:h-auto xl:px-5 xl:py-3.5 text-[13px] text-text transition-colors duration-200 hover:bg-white/70 js-tel" href="#" aria-label="전화 문의"><svg class="w-[22px] h-[22px] flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span class="hidden xl:inline">전화 문의</span></a>
+    <a class="hidden xl:flex items-center justify-center xl:justify-start gap-3 w-12 h-12 xl:w-auto xl:h-auto xl:px-5 xl:py-3.5 text-[13px] text-text transition-colors duration-200 hover:bg-white/70 js-kakao" href="#" aria-label="카카오톡 상담"><svg class="w-[22px] h-[22px] flex-none" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.5c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 6l-1 3.6c-.1.3.3.6.6.4l4.2-2.8h1c5 0 9-3.1 9-7s-4-7.2-9-7.2z"/></svg><span class="hidden xl:inline">카톡 상담</span></a>
+    <a class="hidden xl:flex items-center justify-center xl:justify-start gap-3 w-12 h-12 xl:w-auto xl:h-auto xl:px-5 xl:py-3.5 text-[13px] text-text transition-colors duration-200 hover:bg-white/70 js-tel" href="#" aria-label="전화 문의"><svg class="w-[22px] h-[22px] flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span class="hidden xl:inline">전화 문의</span></a>
     <a class="flex items-center justify-center xl:justify-start gap-3 w-12 h-12 xl:w-auto xl:h-auto xl:px-5 xl:py-3.5 text-[13px] text-text transition-colors duration-200 hover:bg-white/70" href="contact.html#clinic" aria-label="오시는 길"><svg class="w-[22px] h-[22px] flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="hidden xl:inline">오시는 길</span></a>
     <button class="block w-full h-11 xl:h-12 border-t border-line/80 font-mark text-[12px] xl:text-[14px] tracking-[.12em] text-text transition-colors duration-200 hover:bg-white/70" id="toTop" type="button" aria-label="맨 위로">TOP</button>
   </div>
-</aside>'''
+</aside>
+<nav id="mbar" class="xl:hidden fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 px-3 pt-2 pb-[calc(8px+env(safe-area-inset-bottom,0px))] bg-ivory/95 backdrop-blur-md shadow-[0_-1px_0_#E2D6C4]" aria-label="빠른 상담">
+  <a class="{btn_cls('line', 'bar', 'text-ink bg-white/60')} js-tel" href="#">{PHONE}전화 문의</a>
+  <a class="{btn_cls('kakao', 'bar')} js-kakao" href="#">{KAKAO}카카오톡 상담</a>
+</nav>'''
 
 
 def page(fn, title, desc, cur, body, og='assets/corridor.webp'):
@@ -161,7 +186,7 @@ def phero(img, en, title, desc, crumbs, pos='50% 50%'):
         trail += ' <span aria-hidden="true">/</span> '
         trail += f'<a class="underline underline-offset-[3px] decoration-white/35" href="{href}">{label}</a>' if href else f'<span>{label}</span>'
     return f'''<section id="top" class="relative isolate flex items-end min-h-[min(62svh,560px)] overflow-hidden bg-ink text-white before:content-[''] before:absolute before:inset-0 before:-z-[1] before:bg-[linear-gradient(180deg,rgba(52,41,32,.45)_0%,rgba(52,41,32,.35)_40%,rgba(52,41,32,.88)_100%)]">
-  <div class="absolute inset-0 -z-[2]" aria-hidden="true" data-par><img class="w-full h-full object-cover will-change-transform" src="assets/{img}" alt="" style="object-position:{pos}"></div>
+  <div class="absolute inset-0 -z-[2]" aria-hidden="true" data-par><img class="w-full h-full object-cover will-change-transform" src="assets/{img}" alt="{ALT.get(img, "")}" style="object-position:{pos}"></div>
   <div class="{WRAP} pt-[calc(var(--hh)+48px)] pb-[clamp(40px,6vw,72px)]">
     <nav class="flex gap-2 text-[13px] text-white/75 mb-5" aria-label="현재 위치">{trail}</nav>
     <h1 class="{SERIF} text-[clamp(32px,4vw,56px)]">{title}</h1>
@@ -198,7 +223,7 @@ HS = [
 def hero_slider():
     slides = ''.join(
         f'<div class="group absolute inset-0 -z-[2] opacity-0 [&>img]:will-change-transform transition-opacity duration-[1200ms] {EASE} [&.on]:opacity-100{" on" if i == 0 else ""}" aria-hidden="true" data-hs="slide">'
-        f'<img class="w-full h-full object-cover scale-[1.08] transition-transform duration-[7000ms] ease-linear group-[.on]:scale-100" src="assets/{img}" alt="" style="object-position:{pos}"{" fetchpriority=high" if i == 0 else " loading=lazy"}></div>'
+        f'<img class="w-full h-full object-cover scale-[1.08] transition-transform duration-[7000ms] ease-linear group-[.on]:scale-100" src="assets/{img}" alt="{ALT.get(img, "")}" style="object-position:{pos}"{" fetchpriority=high" if i == 0 else " loading=lazy"}></div>'
         for i, (img, pos, *_r) in enumerate(HS))
     txts = ''.join(
         f'<div class="hidden [&.on]:block [&.on]:animate-swap-slow{" on" if i == 0 else ""}" data-hs="txt">'
@@ -338,7 +363,7 @@ def location_sec(sid='clinic', title_tag='h2'):
         <iframe class="absolute inset-0 w-full h-full border-0" src="https://maps.google.com/maps?q={MAP_Q}&z=17&output=embed" title="아르쎄에스테틱 위치 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
       <div class="flex flex-col" data-reveal>
-        <img class="w-auto h-[64px] self-start" src="assets/logo.webp" width="260" height="267" alt="" loading="lazy">
+        <img class="w-auto h-[64px] self-start" src="assets/logo.webp" width="260" height="267" alt="{ALT["logo.webp"]}" loading="lazy">
         <p class="mt-4 text-[clamp(22px,2vw,28px)] font-semibold tracking-[-.02em]">아르쎄에스테틱</p>
         <dl class="mt-5 border-t border-text">{dl}</dl>
         <div class="mt-6 flex flex-wrap gap-2">
@@ -398,7 +423,7 @@ home = f'''{hero_slider()}
     </div>
     <div class="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 sm:gap-y-12 2xl:grid-cols-4">
 ''' + '\n'.join(
-    f'''      <a class="group block" href="{href}" data-reveal><figure class="aspect-[4/3] overflow-hidden rounded-xl bg-beige"><img class="w-full h-full object-cover transition-transform duration-[600ms] {EASE} group-hover:scale-[1.05]" src="assets/{img}" alt="" loading="lazy" style="object-position:{pos}"></figure><p class="mt-4 sm:mt-5 text-[16px] sm:text-[20px] font-semibold tracking-[-.02em]">{t}</p><p class="mt-1.5 text-[14px] text-sub">{d}</p><span class="{PILL} mt-5 h-10 px-5 text-[13px] group-hover:bg-ink group-hover:text-ivory group-hover:border-ink">View More {ARROW}</span></a>'''
+    f'''      <a class="group block" href="{href}" data-reveal><figure class="aspect-[4/3] overflow-hidden rounded-xl bg-beige"><img class="w-full h-full object-cover transition-transform duration-[600ms] {EASE} group-hover:scale-[1.05]" src="assets/{img}" alt="{ALT.get(img, "")}" loading="lazy" style="object-position:{pos}"></figure><p class="mt-4 sm:mt-5 text-[16px] sm:text-[20px] font-semibold tracking-[-.02em]">{t}</p><p class="mt-1.5 text-[14px] text-sub">{d}</p><span class="{PILL} mt-5 h-10 px-5 text-[13px] group-hover:bg-ink group-hover:text-ivory group-hover:border-ink">View More {ARROW}</span></a>'''
     for href, img, pos, en, t, d in PCARDS) + f'''
     </div>
   </div>
@@ -492,13 +517,13 @@ def feed_row(i, img, pos, t1, t2, d):
         <h3 class="text-[clamp(24px,2.2vw,34px)] font-semibold tracking-[-.03em] leading-[1.45]">{t1}<br><span class="{HL}">{t2}</span></h3>
         <p class="mt-6 text-sub text-[15px] leading-[1.85] max-w-[26em]">{d}</p>
       </div>
-      <figure class="relative aspect-[4/3] lg:aspect-auto lg:h-[min(46vw,560px)] overflow-hidden bg-beige {'lg:order-1' if rev else ''}" data-par><img class="w-full h-full object-cover" src="assets/{img}" alt="" loading="lazy" style="object-position:{pos}"></figure>
+      <figure class="relative aspect-[4/3] lg:aspect-auto lg:h-[min(46vw,560px)] overflow-hidden bg-beige {'lg:order-1' if rev else ''}" data-par><img class="w-full h-full object-cover" src="assets/{img}" alt="{ALT.get(img, "")}" loading="lazy" style="object-position:{pos}"></figure>
     </article>"""
 
 
 brand = f"""<section id="about" class="relative isolate overflow-hidden bg-espresso text-linen pt-[calc(var(--hh)+clamp(96px,12vw,180px))] pb-[clamp(120px,15vw,220px)] min-h-[100svh] flex items-center text-center before:content-[''] before:absolute before:inset-0 before:-z-[1] before:bg-[rgba(46,38,33,.62)]" aria-label="아르쎄의 철학">
   <div id="top" class="absolute inset-0 pointer-events-none"></div>
-  <div class="absolute inset-0 -z-[2]" aria-hidden="true" data-par><img class="w-full h-full object-cover" src="assets/corridor.webp" alt="" loading="lazy" style="object-position:50% 40%"></div>
+  <div class="absolute inset-0 -z-[2]" aria-hidden="true" data-par><img class="w-full h-full object-cover" src="assets/corridor.webp" alt="{ALT["corridor.webp"]}" loading="lazy" style="object-position:50% 40%"></div>
   <div class="{WRAP}">
     <h1 class="sr-only">아르쎄에스테틱 브랜드 소개</h1>
     <p class="text-[clamp(36px,5vw,72px)] font-semibold tracking-[-.04em] text-ivory">아르쎄에스테틱</p>
@@ -604,7 +629,7 @@ page('director.html', '원장 약력 | 아르쎄에스테틱', '아르쎄에스�
 
 METHOD_WHY = [('진단', '대표원장의 1:1 얼굴 진단으로 시작합니다'), ('흐름', '저작근·광대 주변·목까지 이어지는 흐름을 함께 관리합니다'), ('설계', '필요한 경우 정품 장비를 더해 관리의 깊이를 설계합니다')]
 method = f"""<section id="top" class="relative isolate flex items-center justify-center text-center min-h-[min(70svh,620px)] overflow-hidden bg-ink text-white before:content-[''] before:absolute before:inset-0 before:-z-[1] before:bg-[rgba(46,38,33,.5)]">
-  <div class="absolute inset-0 -z-[2]" aria-hidden="true" data-par><img class="w-full h-full object-cover will-change-transform" src="assets/method-3.webp" alt="" style="object-position:50% 50%"></div>
+  <div class="absolute inset-0 -z-[2]" aria-hidden="true" data-par><img class="w-full h-full object-cover will-change-transform" src="assets/method-3.webp" alt="{ALT["method-3.webp"]}" style="object-position:50% 50%"></div>
   <div class="{WRAP} pt-hh">
     <p class="{DISP} text-[clamp(44px,6vw,88px)]">Signature Method</p>
     <h1 class="mt-3 text-[clamp(18px,1.4vw+10px,24px)] font-semibold tracking-[-.02em]">조막얼굴메소드<sup class="text-[.55em]">®</sup></h1>
@@ -637,7 +662,7 @@ method = f"""<section id="top" class="relative isolate flex items-center justify
 </section>
 <section class="{SEC} text-center">
   <div class="{WRAP}">
-    <img class="mx-auto w-auto h-[72px]" src="assets/logo.webp" width="260" height="267" alt="" loading="lazy">
+    <img class="mx-auto w-auto h-[72px]" src="assets/logo.webp" width="260" height="267" alt="{ALT["logo.webp"]}" loading="lazy">
     <h2 class="mt-8 text-[clamp(22px,2.2vw,32px)] font-semibold tracking-[-.03em]">내 얼굴의 균형, 진단부터 받아보세요.</h2>
     <p class="mt-3 text-sub">조막얼굴메소드® 상담은 대표원장이 직접 진행합니다.</p>
     <a class="{PILL} mt-8 bg-ink text-ivory border-ink hover:bg-bronze hover:border-bronze" href="contact.html?care=조막얼굴 윤곽관리#reserve">상담 예약 {ARROW}</a>
@@ -694,7 +719,7 @@ def program(fn, img, pos, en, title, desc, intro, recs, steps, devices, note, ca
 </section>''' if devices else ''
     notep = f'<p class="mt-5 text-[13px] text-sub leading-[1.7] text-center">{note}</p>' if note else ''
     body = f'''<section id="top" class="relative isolate flex items-center justify-center text-center min-h-[min(70svh,620px)] overflow-hidden bg-ink text-white before:content-[''] before:absolute before:inset-0 before:-z-[1] before:bg-[rgba(46,38,33,.45)]">
-  <div class="absolute inset-0 -z-[2]" aria-hidden="true" data-par><img class="w-full h-full object-cover will-change-transform" src="assets/{img}" alt="" style="object-position:{pos}"></div>
+  <div class="absolute inset-0 -z-[2]" aria-hidden="true" data-par><img class="w-full h-full object-cover will-change-transform" src="assets/{img}" alt="{ALT.get(img, "")}" style="object-position:{pos}"></div>
   <div class="{WRAP} pt-hh">
     <p class="{DISP} text-[clamp(44px,6vw,88px)]">{disp}</p>
     <h1 class="mt-3 text-[clamp(18px,1.4vw+10px,24px)] font-semibold tracking-[-.02em]">{title}</h1>
@@ -705,7 +730,7 @@ def program(fn, img, pos, en, title, desc, intro, recs, steps, devices, note, ca
 <nav class="flex flex-wrap justify-center gap-2 px-gutter pt-10" aria-label="관리 프로그램">{tabs}</nav>
 <section class="{SEC}">
   <div class="{WRAP} grid gap-10 items-center lg:grid-cols-2 lg:gap-20">
-    <figure class="aspect-[4/5] max-h-[620px] w-full overflow-hidden rounded-2xl bg-beige" data-reveal data-par><img class="w-full h-full object-cover" src="assets/{img}" alt="" loading="lazy" style="object-position:{pos}"></figure>
+    <figure class="aspect-[4/5] max-h-[620px] w-full overflow-hidden rounded-2xl bg-beige" data-reveal data-par><img class="w-full h-full object-cover" src="assets/{img}" alt="{ALT.get(img, "")}" loading="lazy" style="object-position:{pos}"></figure>
     <div data-reveal>
       <h2 class="text-[clamp(26px,2.6vw,38px)] font-semibold tracking-[-.03em] text-bronze">{title}</h2>
       <p class="mt-6 font-display text-[48px] leading-[.5] text-champagne" aria-hidden="true">“</p>
@@ -723,7 +748,7 @@ def program(fn, img, pos, en, title, desc, intro, recs, steps, devices, note, ca
 </section>
 <section class="{SEC} bg-espresso text-linen overflow-hidden">
   <div class="{WRAP} grid gap-12 items-center lg:grid-cols-[5fr_6fr] lg:gap-20">
-    <figure class="aspect-[4/3] lg:aspect-[4/5] overflow-hidden rounded-2xl bg-ink" data-reveal data-par><img class="w-full h-full object-cover" src="assets/{oimg}" alt="" loading="lazy" style="object-position:{opos}"></figure>
+    <figure class="aspect-[4/3] lg:aspect-[4/5] overflow-hidden rounded-2xl bg-ink" data-reveal data-par><img class="w-full h-full object-cover" src="assets/{oimg}" alt="{ALT.get(oimg, "")}" loading="lazy" style="object-position:{opos}"></figure>
     <div>
       <h2 class="{DISP} text-[clamp(44px,5vw,72px)] text-ivory">Program Order</h2>
       <ol class="mt-10 grid gap-7">{st}</ol>
@@ -733,7 +758,7 @@ def program(fn, img, pos, en, title, desc, intro, recs, steps, devices, note, ca
 {devsec}
 <section class="{SEC} text-center">
   <div class="{WRAP}">
-    <img class="mx-auto w-auto h-[72px]" src="assets/logo.webp" width="260" height="267" alt="" loading="lazy">
+    <img class="mx-auto w-auto h-[72px]" src="assets/logo.webp" width="260" height="267" alt="{ALT["logo.webp"]}" loading="lazy">
     <h2 class="mt-8 text-[clamp(22px,2.2vw,32px)] font-semibold tracking-[-.03em]">{title}, 상담으로 시작하세요.</h2>
     <p class="mt-3 text-sub">현재 상태를 진단한 뒤 필요한 관리와 회차를 안내해 드립니다.</p>
     <a class="{PILL} mt-8 bg-ink text-ivory border-ink hover:bg-bronze hover:border-bronze" href="contact.html?care={care}#reserve">상담 예약 {ARROW}</a>
@@ -799,7 +824,7 @@ def eq_detail(i, key, who):
 
 ARR_BTN = 'w-12 h-12 rounded-full bg-white grid place-items-center text-ink shadow-[0_4px_16px_rgba(52,41,32,.12)] transition-colors hover:bg-ink hover:text-ivory'
 eq = f"""<section id="top" class="relative isolate flex items-center justify-center text-center min-h-[min(70svh,620px)] overflow-hidden bg-ink text-white before:content-[''] before:absolute before:inset-0 before:-z-[1] before:bg-[rgba(46,38,33,.45)]">
-  <div class="absolute inset-0 -z-[2]" aria-hidden="true" data-par><img class="w-full h-full object-cover will-change-transform" src="assets/interior-hero.webp" alt="" style="object-position:50% 40%"></div>
+  <div class="absolute inset-0 -z-[2]" aria-hidden="true" data-par><img class="w-full h-full object-cover will-change-transform" src="assets/interior-hero.webp" alt="{ALT["interior-hero.webp"]}" style="object-position:50% 40%"></div>
   <div class="{WRAP} pt-hh">
     <p class="{DISP} text-[clamp(44px,6vw,88px)]">Technology We Use</p>
     <h1 class="mt-3 text-[clamp(18px,1.4vw+10px,24px)] font-semibold tracking-[-.02em]">손기술 위에, 정품 장비</h1>
@@ -871,7 +896,7 @@ contact = phero('entrance.webp', 'CONTACT &amp; LOCATION', '상담·오시는 �
         <div class="group" id="fName"><label class="{F_LABEL}" for="name">이름</label><input class="{F_INPUT}" type="text" id="name" autocomplete="name" placeholder="홍길동"><p class="{F_MSG}">이름을 입력해 주세요.</p></div>
         <div class="group" id="fPhone"><label class="{F_LABEL}" for="phone">연락처</label><input class="{F_INPUT}" type="tel" id="phone" autocomplete="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000"><p class="{F_MSG}">휴대폰 번호를 정확히 입력해 주세요.</p></div>
         <div class="group" id="fArea"><label class="{F_LABEL}" for="area">관리받고 싶은 부위</label><input class="{F_INPUT}" type="text" id="area" autocomplete="off" placeholder="예) 턱선, 얼굴 붓기, 어깨 뭉침"></div>
-        <div class="group" id="fAgree"><label class="grid grid-cols-[22px_minmax(0,1fr)] gap-x-3 items-start text-[14px] leading-[1.6] text-sub cursor-pointer"><input class="appearance-none w-[22px] h-[22px] m-0 border-[1.5px] border-mute rounded-md bg-ivory grid place-items-center cursor-pointer transition-colors duration-150 {EASE} after:content-[''] after:w-1.5 after:h-[11px] after:border-solid after:border-white after:border-t-0 after:border-l-0 after:border-r-2 after:border-b-2 after:-translate-y-px after:rotate-45 after:opacity-0 checked:bg-ink checked:border-ink checked:after:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 group-[.err]:border-error" type="checkbox" id="agree"><span class="pt-px">[필수] 상담 예약을 위한 개인정보(이름, 연락처, 관리받고 싶은 부위) 수집·이용에 동의합니다. 상담 완료 후 6개월간 보관 후 파기됩니다.</span></label><p class="{F_MSG}">개인정보 수집·이용에 동의해 주세요.</p></div>
+        <div class="group" id="fAgree"><label class="grid grid-cols-[22px_minmax(0,1fr)] gap-x-3 items-start text-[14px] leading-[1.6] text-sub cursor-pointer"><input class="appearance-none w-[22px] h-[22px] m-0 border-[1.5px] border-mute rounded-md bg-ivory grid place-items-center cursor-pointer transition-colors duration-150 {EASE} after:content-[''] after:w-1.5 after:h-[11px] after:border-solid after:border-white after:border-t-0 after:border-l-0 after:border-r-2 after:border-b-2 after:-translate-y-px after:rotate-45 after:opacity-0 checked:bg-ink checked:border-ink checked:after:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 group-[.err]:border-error" type="checkbox" id="agree"><span class="pt-px">[필수] 상담 예약을 위한 개인정보(이름, 연락처, 관리받고 싶은 부위) 수집·이용에 동의합니다. 신청일로부터 6개월간 보관 후 파기됩니다. <a class="underline underline-offset-4 text-text" href="privacy.html" target="_blank" rel="noopener">자세히 보기</a></span></label><p class="{F_MSG}">개인정보 수집·이용에 동의해 주세요.</p></div>
         <div class="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true"><label for="website">website</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
         <button class="{btn_cls('ink', extra='w-full disabled:opacity-60 disabled:cursor-wait')}" type="submit">상담 예약 신청</button>
         <p class="hidden text-[14px] leading-[1.6] text-error" id="fSend" role="alert">신청이 전송되지 않았어요. 번거로우시겠지만 전화(<a class="js-tel js-tel-text underline underline-offset-4 whitespace-nowrap" href="#"></a>)나 <a class="js-kakao underline underline-offset-4" href="#">카카오톡</a>으로 문의해 주세요.</p>
@@ -883,3 +908,69 @@ contact = phero('entrance.webp', 'CONTACT &amp; LOCATION', '상담·오시는 �
 {location_sec()}
 '''
 page('contact.html', '상담·오시는 길 | 아르쎄에스테틱', '경남 김해시 율하숲길 21 303호. 월–토 10:00–21:00, 일요일 정기휴무. 아르쎄에스테틱 상담 문의.', 'contact', contact, 'assets/entrance.webp')
+
+P_H = f'{SERIF} text-[clamp(20px,1.6vw,24px)] text-ink mt-14 mb-4'
+P_T = 'w-full text-[15px] border-t border-line [&_th]:text-left [&_th]:font-medium [&_th]:py-3 [&_th]:pr-4 [&_th]:align-top [&_th]:w-[34%] [&_td]:py-3 [&_td]:text-sub [&_tr]:border-b [&_tr]:border-line'
+P_UL = 'grid gap-2 list-disc pl-5 text-sub'
+
+
+def ptable(rows):
+    return f'<table class="{P_T}"><tbody>' + ''.join(f'<tr><th scope="row">{a}</th><td>{b}</td></tr>' for a, b in rows) + '</tbody></table>'
+
+
+privacy = f'''
+<section class="pt-[calc(var(--hh)+clamp(56px,7vw,104px))] pb-[clamp(96px,11vw,160px)]" aria-labelledby="privT">
+  <div class="{WRAP}"><div class="max-w-[820px] text-[15px] leading-[1.8]">
+    <h1 id="privT" class="{SERIF} text-[clamp(28px,3vw,40px)] text-ink">개인정보처리방침</h1>
+    <p class="mt-5 text-sub">아르쎄에스테틱(이하 “아르쎄”)은 「개인정보 보호법」에 따라 고객의 개인정보를 보호하고, 이와 관련한 고충을 원활하게 처리할 수 있도록 다음과 같이 개인정보처리방침을 정하여 공개합니다.</p>
+
+    <h2 class="{P_H}">1. 수집하는 개인정보 항목과 이용 목적</h2>
+    {ptable([('수집 항목', '이름, 연락처(휴대폰 번호), 관리받고 싶은 부위(선택 입력)'), ('수집 방법', '홈페이지 상담 예약 신청'), ('이용 목적', '상담 예약 접수, 예약 시간 확정을 위한 연락')])}
+    <p class="mt-4 text-sub">아르쎄는 위 목적 외의 용도로 개인정보를 이용하지 않으며, 광고·마케팅 목적으로 이용하지 않습니다.</p>
+
+    <h2 class="{P_H}">2. 보유 기간과 파기</h2>
+    <ul class="{P_UL}">
+      <li>상담 예약 신청 정보는 신청일로부터 6개월간 보관한 뒤 파기합니다.</li>
+      <li>보관 기간이 지난 정보는 매일 자동으로 확인해 복구할 수 없는 방법으로 삭제합니다.</li>
+      <li>고객이 삭제를 요청하시면 보관 기간과 관계없이 지체 없이 파기합니다.</li>
+    </ul>
+
+    <h2 class="{P_H}">3. 개인정보의 제3자 제공</h2>
+    <p class="text-sub">아르쎄는 고객의 개인정보를 제3자에게 제공하지 않습니다. 다만 법령에 따라 요구되는 경우에는 예외로 합니다.</p>
+
+    <h2 class="{P_H}">4. 개인정보 처리 위탁과 국외 이전</h2>
+    <p class="text-sub mb-4">아르쎄는 상담 예약 신청 정보를 저장하고 신청 알림을 받기 위해 아래와 같이 개인정보 처리를 위탁하고 있으며, 이 과정에서 개인정보가 국외에 보관될 수 있습니다.</p>
+    {ptable([('위탁받는 자', 'Google LLC (구글 스프레드시트, 지메일)'), ('위탁 업무', '상담 예약 신청 정보 저장, 신청 알림 메일 발송'), ('이전되는 국가', '미국 등 Google이 운영하는 데이터센터 소재 국가'), ('이전 일시와 방법', '상담 예약 신청 시 네트워크를 통해 전송'), ('이전 항목', '이름, 연락처, 관리받고 싶은 부위'), ('보유·이용 기간', '신청일로부터 6개월'), ('거부 방법', '국외 이전을 원하지 않으시면 홈페이지 신청 대신 전화 또는 카카오톡으로 상담을 신청하실 수 있습니다.')])}
+
+    <h2 class="{P_H}">5. 고객의 권리와 행사 방법</h2>
+    <p class="text-sub">고객은 언제든지 본인의 개인정보 열람, 정정, 삭제, 처리 정지를 요구할 수 있습니다. 전화(<a class="js-tel js-tel-text underline underline-offset-4 whitespace-nowrap" href="#"></a>), 카카오톡 채널 또는 매장 방문으로 요청하시면 지체 없이 조치합니다.</p>
+
+    <h2 class="{P_H}">6. 개인정보의 안전성 확보 조치</h2>
+    <ul class="{P_UL}">
+      <li>상담 신청 정보에 접근할 수 있는 사람을 대표원장 등 꼭 필요한 인원으로 제한합니다.</li>
+      <li>정보를 보관하는 계정에 2단계 인증을 적용합니다.</li>
+      <li>홈페이지와 신청 정보 전송 구간에 암호화 통신(HTTPS)을 적용합니다.</li>
+      <li>보관 기간이 지난 정보는 자동으로 삭제합니다.</li>
+    </ul>
+
+    <h2 class="{P_H}">7. 쿠키 등 자동 수집 장치</h2>
+    <p class="text-sub">아르쎄 홈페이지는 자체적으로 쿠키를 사용하지 않습니다. 다만 페이지에 포함된 지도 등 외부 서비스는 각 서비스의 정책에 따라 쿠키를 사용할 수 있으며, 브라우저 설정에서 쿠키 저장을 거부하실 수 있습니다.</p>
+
+    <h2 class="{P_H}">8. 개인정보 보호책임자</h2>
+    {ptable([('성명', '조외현'), ('직책', '대표'), ('연락처', '<span class="js-tel-text tabular-nums"></span>')])}
+
+    <h2 class="{P_H}">9. 권익침해 구제 방법</h2>
+    <p class="text-sub mb-3">개인정보 침해에 대한 상담이나 신고가 필요하시면 아래 기관에 문의하실 수 있습니다.</p>
+    <ul class="{P_UL}">
+      <li>개인정보분쟁조정위원회: 1833-6972 (www.kopico.go.kr)</li>
+      <li>개인정보침해신고센터: 국번 없이 118 (privacy.kisa.or.kr)</li>
+      <li>대검찰청: 국번 없이 1301 (www.spo.go.kr)</li>
+      <li>경찰청: 국번 없이 182 (ecrm.police.go.kr)</li>
+    </ul>
+
+    <h2 class="{P_H}">10. 시행일</h2>
+    <p class="text-sub">이 개인정보처리방침은 2026년 12월 9일부터 적용됩니다.</p>
+  </div></div>
+</section>
+'''
+page('privacy.html', '개인정보처리방침 | 아르쎄에스테틱', '아르쎄에스테틱 개인정보처리방침. 상담 예약 신청 시 수집하는 개인정보 항목, 이용 목적, 보유 기간과 파기 안내.', '', privacy)
