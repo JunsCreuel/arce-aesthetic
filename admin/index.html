@@ -27,9 +27,6 @@
   #fail { position: fixed; inset: 0; z-index: 2147483001; display: grid; place-items: center; padding: 24px 16px; background: var(--bg); color: var(--ink); font: 15px/1.6 'Pretendard Variable', Pretendard, system-ui, sans-serif; text-align: center; }
   #fail p { margin: 0 0 20px; }
   #fail button { height: 46px; padding: 0 22px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
-  #dock { position: fixed; left: 12px; bottom: 12px; z-index: 2147483000; display: flex; gap: 6px; font: 13px/1 'Pretendard Variable', Pretendard, system-ui, sans-serif; }
-  @media (max-width: 768px) { #dock { left: auto; right: 12px; bottom: 72px; } }
-  #dock a { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 999px; background: #342920; color: #fff; text-decoration: none; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
 </style>
 </head>
 <body>
@@ -47,13 +44,11 @@
   </div>
 </main>
 <div id="fail" hidden role="alert"><div><p>내용을 불러오지 못했습니다.<br>잠시 후 다시 시도해 주세요.</p><button type="button" onclick="location.reload()">다시 시도</button></div></div>
-<nav id="dock" hidden aria-label="관리 메뉴"><a href="/admin/comments.html">댓글 관리</a></nav>
 <script>
 (async () => {
   const KEY = 'sveltia-cms.user';
   const TOKEN = 'session';
   const q = new URLSearchParams(location.search);
-  const next = q.get('next') === 'comments' ? '/admin/comments.html' : '';
   const gate = document.getElementById('gate');
   const form = document.getElementById('login');
   const msg = form.querySelector('.msg');
@@ -65,12 +60,10 @@
   };
 
   const start = () => {
-    if (next) { location.replace(next); return; }
     const u = store.get();
     if (!u || u.backendName !== 'github' || u.token !== TOKEN) store.set({ backendName: 'github', token: TOKEN });
     if (location.search) history.replaceState(null, '', location.pathname + location.hash);
     gate.hidden = true;
-    document.getElementById('dock').hidden = false;
     const s = document.createElement('script');
     s.src = 'https://unpkg.com/@sveltia/cms@5/dist/sveltia-cms.js';
     document.body.append(s);

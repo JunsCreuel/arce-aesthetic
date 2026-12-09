@@ -674,24 +674,6 @@ def news_home():
 
 
 PROSE = '[&>*+*]:mt-4 [&_h2]:mt-10 [&_h2]:text-[22px] [&_h2]:font-semibold [&_h2]:tracking-[-.02em] [&_h3]:mt-8 [&_h3]:text-[19px] [&_h3]:font-semibold [&_h4]:mt-6 [&_h4]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:mt-1 [&_a]:underline [&_a]:underline-offset-4 [&_a]:text-bronze [&_img]:w-full [&_img]:h-auto [&_img]:rounded-xl [&_img]:my-6 [&_blockquote]:border-l-2 [&_blockquote]:border-bronze [&_blockquote]:pl-4 [&_blockquote]:text-sub [&_hr]:my-10 [&_hr]:border-line [&_strong]:font-semibold'
-FIELD = 'w-full rounded-lg border border-line bg-white px-4 text-[16px] focus:outline-none focus:border-ink'
-
-
-def comment_block(d):
-    if d.get('comments') is False:
-        return ''
-    return f'''<section id="comments" class="mt-16 pt-10 border-t border-line" data-post="{d["slug"]}" aria-labelledby="cmT" hidden>
-      <h2 id="cmT" class="text-[20px] font-semibold tracking-[-.02em]">댓글 <span class="text-bronze tabular-nums" data-cm-count></span></h2>
-      <ol class="mt-6 grid gap-4" data-cm-list></ol>
-      <p class="mt-6 text-[14px] text-sub" data-cm-empty hidden>아직 공개된 댓글이 없습니다.</p>
-      <form class="mt-10 grid gap-3 rounded-2xl bg-white/70 border border-line p-6" data-cm-form novalidate>
-        <label class="grid gap-1.5 text-[14px] font-medium">닉네임<input class="{FIELD} h-12" name="name" maxlength="20" autocomplete="nickname" required></label>
-        <label class="grid gap-1.5 text-[14px] font-medium">댓글<textarea class="{FIELD} py-3 min-h-[120px] resize-y" name="body" maxlength="1000" required></textarea></label>
-        <label class="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">홈페이지<input name="website" tabindex="-1" autocomplete="off"></label>
-        <p class="text-[13px] text-sub leading-[1.7]">댓글은 원장님 확인 후 공개됩니다. 연락처 등 개인정보는 적지 말아 주세요. 닉네임과 댓글 내용의 처리는 <a class="underline underline-offset-4" href="privacy.html">개인정보처리방침</a>을 따릅니다.</p>
-        <div class="flex flex-wrap items-center gap-4"><button class="{btn_cls('ink', 'sm', '!text-ivory')}" type="submit">댓글 남기기</button><p class="text-[14px]" role="status" data-cm-msg></p></div>
-      </form>
-    </section>'''
 
 
 def news_pages():
@@ -728,14 +710,11 @@ def news_pages():
     <p class="mt-3 text-[14px] text-sub tabular-nums">{dot(d.get("date"))}</p>
     {hero_img}
     <div class="mt-10 text-[16px] leading-[1.85] {PROSE}">{clean_html(d.get("body"))}</div>
-    {comment_block(d)}
     <div class="mt-16 flex justify-center"><a class="{PILL}" href="news.html">목록으로 {ARROW}</a></div>
   </div></div>
 </article>
 '''
         page(d['url'], f'{esc(d.get("title"))} | 아르쎄에스테틱', desc, 'news', body)
-    index = [{'slug': d['slug'], 'title': str(d.get('title')), 'date': str(d.get('date') or ''), 'comments': d.get('comments') is not False} for d in POSTS]
-    (ROOT / 'news-index.json').write_text(json.dumps(index, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
 
 
 home = f'''{hero_slider()}
@@ -1234,10 +1213,8 @@ privacy = f'''
     <p class="mt-5 text-sub">아르쎄에스테틱(이하 “아르쎄”)은 「개인정보 보호법」을 준수하며, 고객의 개인정보를 적법하고 공정하게 처리합니다. 본 방침은 아르쎄 홈페이지 이용과, 홈페이지에서 연결되는 카카오톡 채널·전화 상담에 적용됩니다.</p>
 
     <h2 class="{P_H}">1. 홈페이지에서 수집하는 개인정보</h2>
-    <p class="text-sub mb-4">홈페이지에서 개인정보를 입력받는 곳은 공지·이벤트 게시글의 댓글뿐입니다. 상담 신청서 등 그 밖의 입력 기능은 없습니다.</p>
-    {ptable([('처리 항목', '닉네임, 댓글 내용'), ('자동 생성 정보', '도배·광고 등 부정 이용 방지를 위해 IP 주소를 원래 값으로 되돌릴 수 없게 변환한 값'), ('처리 목적', '댓글 게시와 답글, 부정 이용 방지'), ('보유 기간', '공개된 댓글은 게시글이 삭제되거나 작성자가 삭제를 요청할 때까지 보관합니다. 공개되지 않은 댓글과 변환한 IP 값은 작성일로부터 30일이 지나면 자동으로 삭제합니다.')])}
-    <ul class="{P_UL} mt-4">
-      <li>댓글은 대표원장이 확인한 뒤 공개되며, 연락처 등 개인정보는 댓글에 적지 말아 주세요.</li>
+    <ul class="{P_UL}">
+      <li>아르쎄 홈페이지는 상담 신청서나 댓글 등 개인정보를 입력받는 기능이 없으며, 개인정보를 직접 수집하지 않습니다.</li>
       <li>홈페이지는 방문객에게 쿠키와 브라우저 저장 공간(localStorage, sessionStorage)을 사용하지 않습니다. 관리자 페이지는 관리자 로그인 유지에만 이를 사용합니다.</li>
       <li>접속 통계나 광고 추적 도구(Google Analytics, 메타 픽셀 등)를 사용하지 않습니다.</li>
       <li>홈페이지 접속 시 호스팅·보안 서비스(GitHub, Cloudflare)에 접속 일시, IP 주소 등 기본 접속 기록이 남을 수 있습니다. 아르쎄는 이 기록을 따로 수집하거나 이용하지 않습니다.</li>
@@ -1258,20 +1235,17 @@ privacy = f'''
     <ul class="{P_UL}">
       <li>홈페이지 전체에 암호화 통신(HTTPS) 적용</li>
       <li>상담 내용을 확인하는 인원을 대표원장 등 꼭 필요한 인원으로 제한</li>
-      <li>홈페이지 관리자 페이지와 댓글 관리 화면은 지정된 관리자 계정으로만 접속 가능하며, 로그인 실패가 반복되면 접속 제한</li>
+      <li>홈페이지 관리자 페이지는 지정된 관리자 계정으로만 접속 가능하며, 로그인 실패가 반복되면 접속 제한</li>
       <li>카카오톡 채널 관리 계정에 2단계 인증 적용</li>
     </ul>
 
     <h2 class="{P_H}">6. 외부 서비스 (투명 고지)</h2>
     <ul class="{P_UL}">
       <li>GitHub, Inc. (미국): 홈페이지 파일 호스팅</li>
-      <li>Cloudflare, Inc. (미국): 도메인 연결, 보안 연결, 콘텐츠 전송, 댓글 저장</li>
+      <li>Cloudflare, Inc. (미국): 도메인 연결, 보안 연결, 콘텐츠 전송</li>
       <li>Google Fonts, jsDelivr: 웹폰트 제공. 글꼴을 불러올 때 접속 기록이 해당 서비스에 남을 수 있습니다.</li>
       <li>카카오톡 채널, 카카오맵, 네이버 지도: 버튼을 누를 때만 해당 서비스로 이동하며, 이후에는 각 서비스의 개인정보 처리방침이 적용됩니다.</li>
     </ul>
-    <p class="mt-6 mb-4 text-ink font-medium">개인정보의 국외 이전</p>
-    {ptable([('이전받는 자', 'Cloudflare, Inc.'), ('이전 국가', '미국 등 Cloudflare 데이터센터 소재 국가 (아시아·태평양 지역 서버 우선 사용)'), ('이전 항목', '닉네임, 댓글 내용, 변환한 IP 값'), ('이전 일시·방법', '댓글을 작성할 때 암호화 통신으로 전송'), ('이용 목적', '댓글 저장과 관리'), ('보유 기간', '위 1번의 보유 기간과 같음')])}
-    <p class="mt-3 text-sub">국외 이전을 원하지 않으시면 댓글을 작성하지 않으시면 되며, 이 경우에도 홈페이지 이용과 상담에는 제한이 없습니다.</p>
 
     <h2 class="{P_H}">7. 개인정보 보호책임자 및 문의처</h2>
     {ptable([('개인정보 보호책임자', '조외현 원장'), ('전화', '<span class="js-tel-text tabular-nums"></span>'), ('카카오톡', '<a class="js-kakao underline underline-offset-4" href="#">아르쎄에스테틱 채널</a>')])}
@@ -1289,7 +1263,7 @@ privacy = f'''
   </div></div>
 </section>
 '''
-page('privacy.html', '개인정보처리방침 | 아르쎄에스테틱', '아르쎄에스테틱 개인정보처리방침. 댓글과 상담 시 처리하는 개인정보 항목, 이용 목적, 보유 기간과 파기 안내.', '', privacy)
+page('privacy.html', '개인정보처리방침 | 아르쎄에스테틱', '아르쎄에스테틱 개인정보처리방침. 카카오톡·전화 상담 시 처리하는 개인정보 항목, 이용 목적, 보유 기간과 파기 안내.', '', privacy)
 
 news_pages()
 

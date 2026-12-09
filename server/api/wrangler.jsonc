@@ -1,10 +1,9 @@
 {
-  "name": "arce-api",
+  "name": "arce-admin",
   "main": "worker.js",
   "compatibility_date": "2026-11-01",
   "workers_dev": false,
   "routes": [
-    { "pattern": "arceaesthetic.com/api/*", "zone_name": "arceaesthetic.com" },
     { "pattern": "arceaesthetic.com/admin/api/*", "zone_name": "arceaesthetic.com" }
   ],
   "d1_databases": [
